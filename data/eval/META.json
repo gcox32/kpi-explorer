@@ -1,0 +1,515 @@
+{
+  "ticker": "META",
+  "labels": [
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 3190000000,
+      "value_as_written": "3.19 billion",
+      "accession": "0001326801-24-000010",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.19 billion on average for December 2023, an increase of 8% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 67317,
+      "value_as_written": "67,317",
+      "accession": "0001326801-24-000010",
+      "quote": "\u2022Headcount \u2013 Headcount was 67,317 as of December 31, 2023, a decrease of 22% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 0.21,
+      "value_as_written": "21%",
+      "accession": "0001326801-24-000010",
+      "quote": "\u2022Ad impressions and price per ad \u2013 In the fourth quarter of 2023, ad impressions delivered across our Family of Apps increased by 21% year-over-year and the average price per ad increased by 2% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 0.02,
+      "value_as_written": "2%",
+      "accession": "0001326801-24-000010",
+      "quote": "\u2022Ad impressions and price per ad \u2013 In the fourth quarter of 2023, ad impressions delivered across our Family of Apps increased by 21% year-over-year and the average price per ad increased by 2% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-map",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 3980000000,
+      "value_as_written": "3.98 billion",
+      "accession": "0001326801-24-000010",
+      "quote": "\u2022Family monthly active people (MAP) \u2013 MAP was 3.98 billion as of December 31, 2023, an increase of 6% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "facebook-dau",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 2110000000,
+      "value_as_written": "2.11 billion",
+      "accession": "0001326801-24-000010",
+      "quote": "\u2022Facebook daily active users (DAUs) \u2013 DAUs were 2.11 billion on average for December 2023, an increase of 6% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "facebook-mau",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 3070000000,
+      "value_as_written": "3.07 billion",
+      "accession": "0001326801-24-000010",
+      "quote": "\u2022Facebook monthly active users (MAUs) \u2013 MAUs were 3.07 billion as of December 31, 2023, an increase of 3% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2024-03-31",
+      "value": 3240000000,
+      "value_as_written": "3.24 billion",
+      "accession": "0001326801-24-000044",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.24 billion on average for March 2024, an increase of 7% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-03-31",
+      "value": 69329,
+      "value_as_written": "69,329",
+      "accession": "0001326801-24-000044",
+      "quote": "\u2022Headcount \u2013 Headcount was 69,329 as of March 31, 2024, a decrease of 10% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2024-03-31",
+      "value": 0.2,
+      "value_as_written": "20%",
+      "accession": "0001326801-24-000044",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 20% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2024-03-31",
+      "value": 0.06,
+      "value_as_written": "6%",
+      "accession": "0001326801-24-000044",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 6% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2024-06-30",
+      "value": 3270000000,
+      "value_as_written": "3.27 billion",
+      "accession": "0001326801-24-000065",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.27 billion on average for June 2024, an increase of 7% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-06-30",
+      "value": 70799,
+      "value_as_written": "70,799",
+      "accession": "0001326801-24-000065",
+      "quote": "\u2022Headcount \u2013 Headcount was 70,799 as of June 30, 2024, a decrease of 1% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2024-06-30",
+      "value": 0.1,
+      "value_as_written": "10%",
+      "accession": "0001326801-24-000065",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 10% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2024-06-30",
+      "value": 0.1,
+      "value_as_written": "10%",
+      "accession": "0001326801-24-000065",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 10% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2024-09-30",
+      "value": 3290000000,
+      "value_as_written": "3.29 billion",
+      "accession": "0001326801-24-000077",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.29 billion on average for September 2024, an increase of 5% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-09-30",
+      "value": 72404,
+      "value_as_written": "72,404",
+      "accession": "0001326801-24-000077",
+      "quote": "\u2022Headcount \u2013 Headcount was 72,404 as of September 30, 2024, an increase of 9% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2024-09-30",
+      "value": 0.07,
+      "value_as_written": "7%",
+      "accession": "0001326801-24-000077",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 7% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2024-09-30",
+      "value": 0.11,
+      "value_as_written": "11%",
+      "accession": "0001326801-24-000077",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 11% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2024-12-31",
+      "value": 3350000000,
+      "value_as_written": "3.35 billion",
+      "accession": "0001326801-25-000014",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.35 billion on average for December 2024, an increase of 5% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-12-31",
+      "value": 74067,
+      "value_as_written": "74,067",
+      "accession": "0001326801-25-000014",
+      "quote": "\u2022Headcount \u2013 Headcount was 74,067 as of December 31, 2024, an increase of 10% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2024-12-31",
+      "value": 0.06,
+      "value_as_written": "6%",
+      "accession": "0001326801-25-000014",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 6% and 11% year-over-year for the fourth quarter and full year 2024, respectively.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2024-12-31",
+      "value": 0.14,
+      "value_as_written": "14%",
+      "accession": "0001326801-25-000014",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 14% and 10% year-over-year for the fourth quarter and full year 2024, respectively.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2025-03-31",
+      "value": 3430000000,
+      "value_as_written": "3.43 billion",
+      "accession": "0001326801-25-000050",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.43 billion on average for March 2025, an increase of 6% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-03-31",
+      "value": 76834,
+      "value_as_written": "76,834",
+      "accession": "0001326801-25-000050",
+      "quote": "\u2022Headcount \u2013 Headcount was 76,834 as of March 31, 2025, an increase of 11% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2025-03-31",
+      "value": 0.05,
+      "value_as_written": "5%",
+      "accession": "0001326801-25-000050",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 5% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2025-03-31",
+      "value": 0.1,
+      "value_as_written": "10%",
+      "accession": "0001326801-25-000050",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 10% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2025-06-30",
+      "value": 3480000000,
+      "value_as_written": "3.48 billion",
+      "accession": "0001628280-25-036719",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.48 billion on average for June 2025, an increase of 6% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-06-30",
+      "value": 75945,
+      "value_as_written": "75,945",
+      "accession": "0001628280-25-036719",
+      "quote": "\u2022Headcount \u2013 Headcount was 75,945 as of June 30, 2025, an increase of 7% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2025-06-30",
+      "value": 0.11,
+      "value_as_written": "11%",
+      "accession": "0001628280-25-036719",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 11% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2025-06-30",
+      "value": 0.09,
+      "value_as_written": "9%",
+      "accession": "0001628280-25-036719",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 9% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 3540000000,
+      "value_as_written": "3.54 billion",
+      "accession": "0001628280-25-047114",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.54 billion on average for September 2025, an increase of 8% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 78450,
+      "value_as_written": "78,450",
+      "accession": "0001628280-25-047114",
+      "quote": "\u2022Headcount \u2013 Headcount was 78,450 as of September 30, 2025, an increase of 8% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 0.14,
+      "value_as_written": "14%",
+      "accession": "0001628280-25-047114",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 14% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 0.1,
+      "value_as_written": "10%",
+      "accession": "0001628280-25-047114",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 10% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 3580000000,
+      "value_as_written": "3.58 billion",
+      "accession": "0001628280-26-003832",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.58 billion on average for December 2025, an increase of 7% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 78865,
+      "value_as_written": "78,865",
+      "accession": "0001628280-26-003832",
+      "quote": "\u2022Headcount \u2013 Headcount was 78,865 as of December 31, 2025, an increase of 6% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 0.18,
+      "value_as_written": "18%",
+      "accession": "0001628280-26-003832",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 18% and 12% year-over-year for the fourth quarter and full year 2025, respectively.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 0.06,
+      "value_as_written": "6%",
+      "accession": "0001628280-26-003832",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 6% and 9% year-over-year for the fourth quarter and full year 2025, respectively.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 3560000000,
+      "value_as_written": "3.56 billion",
+      "accession": "0001628280-26-028364",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.56 billion on average for March 2026, an increase of 4% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 77986,
+      "value_as_written": "77,986",
+      "accession": "0001628280-26-028364",
+      "quote": "\u2022Headcount \u2013 Headcount was 77,986 as of March 31, 2026, an increase of 1% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 0.19,
+      "value_as_written": "19%",
+      "accession": "0001628280-26-028364",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 19% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 0.12,
+      "value_as_written": "12%",
+      "accession": "0001628280-26-028364",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 12% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2026-06-30",
+      "value": 3600000000,
+      "value_as_written": "3.60 billion",
+      "accession": "0001628280-26-050596",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.60 billion on average for June 2026, an increase of 3% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2026-06-30",
+      "value": 75472,
+      "value_as_written": "75,472",
+      "accession": "0001628280-26-050596",
+      "quote": "\u2022Headcount \u2013 Headcount was 75,472 as of June 30, 2026, a decrease of 1% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2026-06-30",
+      "value": 0.14,
+      "value_as_written": "14%",
+      "accession": "0001628280-26-050596",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 14% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2026-06-30",
+      "value": 0.12,
+      "value_as_written": "12%",
+      "accession": "0001628280-26-050596",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 12% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "family-dap",
+      "segment": null,
+      "period_end": "2026-09-30",
+      "value": 3640000000,
+      "value_as_written": "3.64 billion",
+      "accession": "0001628280-26-066700",
+      "quote": "\u2022Family daily active people (DAP) \u2013 DAP was 3.64 billion on average for September 2026, an increase of 3% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2026-09-30",
+      "value": 66775,
+      "value_as_written": "66,775",
+      "accession": "0001628280-26-066700",
+      "quote": "\u2022Headcount \u2013 Headcount was 66,775 as of September 30, 2026, a decrease of 15% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "ad-impressions-growth",
+      "segment": null,
+      "period_end": "2026-09-30",
+      "value": 0.1,
+      "value_as_written": "10%",
+      "accession": "0001628280-26-066700",
+      "quote": "\u2022Ad impressions \u2013 Ad impressions delivered across our Family of Apps increased by 10% year-over-year.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "price-per-ad-growth",
+      "segment": null,
+      "period_end": "2026-09-30",
+      "value": 0.14,
+      "value_as_written": "14%",
+      "accession": "0001628280-26-066700",
+      "quote": "\u2022Average price per ad \u2013 Average price per ad increased by 14% year-over-year.",
+      "reviewed": false
+    }
+  ]
+}

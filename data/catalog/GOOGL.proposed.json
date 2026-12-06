@@ -1,0 +1,110 @@
+{
+  "ticker": "GOOGL",
+  "kpis": [
+    {
+      "id": "number-of-employees",
+      "name": "Number of employees",
+      "definition": "Total number of Alphabet employees, reported in the supplemental information table alongside revenues and TAC.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "as of quarter end",
+      "aliases": [
+        "Number of employees"
+      ],
+      "segments": null,
+      "valid_from": "2023-12-31",
+      "valid_to": null,
+      "notes": "Reported in the 'Revenues, Traffic Acquisition Costs (TAC), and Number of Employees' table every quarter."
+    },
+    {
+      "id": "api-tokens-per-minute",
+      "name": "Tokens per minute processed via first-party model APIs",
+      "definition": "Number of tokens per minute processed by Alphabet's first-party models (e.g., Gemini) via direct API use by customers.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "current run-rate per minute as of the release date (CEO commentary)",
+      "aliases": [
+        "tokens per minute via direct API use by our customers",
+        "API tokens per minute",
+        "first-party model APIs are now processing nearly 32 billion tokens per minute"
+      ],
+      "segments": null,
+      "valid_from": "2026-03-31",
+      "valid_to": null,
+      "notes": "Disclosed in CEO quote only; values are approximate (e.g., 'more than 16 billion', '22 billion', 'nearly 32 billion'). Sometimes accompanied by QoQ or YoY growth commentary."
+    },
+    {
+      "id": "gemini-app-mau",
+      "name": "Gemini App monthly active users",
+      "definition": "Monthly active users of the Gemini App.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "monthly active users as of the release date (CEO commentary)",
+      "aliases": [
+        "the Gemini App has 950 million monthly active users",
+        "the Gemini app has reached one billion users"
+      ],
+      "segments": null,
+      "valid_from": "2026-06-30",
+      "valid_to": null,
+      "notes": "Disclosed in CEO quote only; Q3 2026 wording was 'one billion users' without explicitly saying monthly active, values are rounded."
+    }
+  ],
+  "_proposal": {
+    "model": "claude-opus-5-5",
+    "excluded": [
+      {
+        "name": "Revenues by line (Google Search & other, YouTube ads, Google Network, Google advertising, Google subscriptions, platforms, and devices, Google Cloud, Other Bets)",
+        "reason": "Revenue breakdowns are financial statement / segment data available from XBRL."
+      },
+      {
+        "name": "Total TAC (traffic acquisition costs)",
+        "reason": "Cost/expense financial line, not an operating volume KPI."
+      },
+      {
+        "name": "Constant currency revenues and revenues by geography",
+        "reason": "Non-GAAP/GAAP revenue measures."
+      },
+      {
+        "name": "Operating income, operating margin, net income, EPS, other income, segment operating income",
+        "reason": "Standard GAAP financial lines."
+      },
+      {
+        "name": "Free cash flow / TTM free cash flow",
+        "reason": "Non-GAAP cash flow measure."
+      },
+      {
+        "name": "Google Cloud backlog (over $460 billion)",
+        "reason": "One-off disclosure in Q1 2026 CEO quote only."
+      },
+      {
+        "name": "Paid subscriptions (350 million)",
+        "reason": "One-off disclosure in Q1 2026 CEO quote only."
+      },
+      {
+        "name": "Waymo fully autonomous rides per week (500,000)",
+        "reason": "One-off disclosure in Q1 2026 CEO quote only."
+      },
+      {
+        "name": "Gemini Enterprise paid monthly active users growth (40% QoQ)",
+        "reason": "One-off disclosure in Q1 2026; Q2 instead cited Fortune 100 adoption."
+      },
+      {
+        "name": "YouTube Music and Premium subscribers (150 million incl. trials)",
+        "reason": "One-off disclosure in Q3 2026 CEO quote only."
+      },
+      {
+        "name": "World Cup unique viewers on YouTube (1.7 billion)",
+        "reason": "Event-specific one-off."
+      },
+      {
+        "name": "Search query growth",
+        "reason": "Qualitative statements without a consistent quantified value."
+      },
+      {
+        "name": "Dividends, share issuance, ATM program, senior notes",
+        "reason": "Capital structure / financing items, not operating KPIs."
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "ticker": "GOOGL",
+  "kpis": [
+    {
+      "id": "headcount",
+      "name": "Number of employees",
+      "definition": "Total employees.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "As of quarter end. Reported in the 'Revenues, Traffic Acquisition Costs (TAC), and Number of Employees' table with the prior-year quarter alongside.",
+      "aliases": ["Number of employees"],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Each release gives current and prior-year quarter: two points per release."
+    },
+    {
+      "id": "api-tokens-per-minute",
+      "name": "API tokens per minute",
+      "definition": "Tokens per minute processed by Alphabet's first-party models (e.g. Gemini) via direct API use by customers.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "Run rate stated in the CEO quote of the quarter's release (as of around the release date); assign to the quarter the release reports.",
+      "aliases": ["tokens per minute", "API tokens per minute", "first-party model APIs are now processing"],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "CEO commentary only, irregular, usually hedged ('over', 'more than', 'nearly')."
+    },
+    {
+      "id": "gemini-app-mau",
+      "name": "Gemini app monthly active users",
+      "definition": "Monthly active users of the consumer Gemini app. NOT Gemini Enterprise paid users.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "As stated in the CEO quote of the quarter's release; assign to the quarter the release reports.",
+      "aliases": ["Gemini App ... monthly active users", "the Gemini app has reached ... users"],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Q3 2026 says 'one billion users' without 'monthly active'; treated as the same metric but worth a human look. Gemini Enterprise paid MAU growth is a different metric."
+    },
+    {
+      "id": "paid-subscriptions",
+      "name": "Paid subscriptions",
+      "definition": "Paid subscriptions across Alphabet's consumer services (led by YouTube and Google One).",
+      "unit": "count",
+      "kind": "level",
+      "basis": "As stated in the CEO quote of the quarter's release; assign to the quarter the release reports.",
+      "aliases": ["paid subscriptions"],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Distinct from 'YouTube Music and Premium subscribers', which is a subset metric not in this catalog."
+    },
+    {
+      "id": "cloud-backlog",
+      "name": "Google Cloud backlog",
+      "definition": "Google Cloud revenue backlog (contracted revenue not yet recognized).",
+      "unit": "currency",
+      "kind": "level",
+      "basis": "As of quarter end.",
+      "aliases": ["backlog", "Google Cloud ... backlog"],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "CEO commentary only; irregular."
+    }
+  ]
+}

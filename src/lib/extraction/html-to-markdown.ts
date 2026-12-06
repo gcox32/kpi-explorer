@@ -18,6 +18,12 @@
  */
 import TurndownService from "turndown";
 
+/**
+ * Bump whenever output can change for the same input. Extracted observations
+ * record it, so quotes verified against older text get re-validated.
+ */
+export const CONVERTER_VERSION = "html-md@1";
+
 type El = HTMLElement;
 
 const BLOCK = new Set(["P", "DIV", "BR", "LI", "TR", "TD", "TH", "TABLE", "H1", "H2", "H3", "H4", "H5", "H6"]);

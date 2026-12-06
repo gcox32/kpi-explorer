@@ -1,0 +1,276 @@
+{
+  "ticker": "GOOGL",
+  "labels": [
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2023-12-31",
+      "value": 182502,
+      "value_as_written": "182,502",
+      "accession": "0001652044-24-000014",
+      "quote": "| Number of employees | 190,234 | 182,502 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-03-31",
+      "value": 180895,
+      "value_as_written": "180,895",
+      "accession": "0001652044-24-000047",
+      "quote": "| Number of employees | 190,711 | 180,895 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-06-30",
+      "value": 179582,
+      "value_as_written": "179,582",
+      "accession": "0001652044-24-000076",
+      "quote": "| Number of employees | 181,798 | 179,582 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-09-30",
+      "value": 181269,
+      "value_as_written": "181,269",
+      "accession": "0001652044-24-000115",
+      "quote": "| Number of employees | 182,381 | 181,269 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2024-12-31",
+      "value": 183323,
+      "value_as_written": "183,323",
+      "accession": "0001652044-25-000010",
+      "quote": "| Number of employees | 182,502 | 183,323 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-03-31",
+      "value": 185719,
+      "value_as_written": "185,719",
+      "accession": "0001652044-25-000040",
+      "quote": "| Number of employees | 180,895 | 185,719 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-06-30",
+      "value": 187103,
+      "value_as_written": "187,103",
+      "accession": "0001652044-25-000056",
+      "quote": "| Number of employees | 179,582 | 187,103 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 190167,
+      "value_as_written": "190,167",
+      "accession": "0001652044-25-000087",
+      "quote": "| Number of employees | 181,269 | 190,167 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 190820,
+      "value_as_written": "190,820",
+      "accession": "0001652044-26-000012",
+      "quote": "| Number of employees | 183,323 | 190,820 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 194668,
+      "value_as_written": "194,668",
+      "accession": "0001652044-26-000043",
+      "quote": "| Number of employees | 185,719 | 194,668 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2026-06-30",
+      "value": 198933,
+      "value_as_written": "198,933",
+      "accession": "0001652044-26-000066",
+      "quote": "| Number of employees | 187,103 | 198,933 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "headcount",
+      "segment": null,
+      "period_end": "2026-09-30",
+      "value": 204757,
+      "value_as_written": "204,757",
+      "accession": "0001652044-26-000080",
+      "quote": "| Number of employees | 190,167 | 204,757 |",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "api-tokens-per-minute",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 7000000000,
+      "value_as_written": "7 billion",
+      "accession": "0001652044-25-000087",
+      "quote": "In addition to topping leaderboards, our first party models, like Gemini, now process 7 billion tokens per minute, via direct API use by our customers.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "api-tokens-per-minute",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 10000000000,
+      "value_as_written": "10 billion",
+      "accession": "0001652044-26-000012",
+      "quote": "Our first party models, like Gemini, now process over 10 billion tokens per minute via direct API use by our customers, and the Gemini App has grown to over 750 million monthly active users.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "api-tokens-per-minute",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 16000000000,
+      "value_as_written": "16 billion",
+      "accession": "0001652044-26-000043",
+      "quote": "Our first-party models, like Gemini, are now processing more than 16 billion tokens per minute via direct API use by our customers, up 60% from last quarter.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "api-tokens-per-minute",
+      "segment": null,
+      "period_end": "2026-06-30",
+      "value": 22000000000,
+      "value_as_written": "22 billion",
+      "accession": "0001652044-26-000066",
+      "quote": "Gemini models now process 22 billion API tokens per minute and the Gemini App has 950 million monthly active users.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "api-tokens-per-minute",
+      "segment": null,
+      "period_end": "2026-09-30",
+      "value": 32000000000,
+      "value_as_written": "32 billion",
+      "accession": "0001652044-26-000080",
+      "quote": "Overall, our first-party model APIs are now processing nearly 32 billion tokens per minute, more than four times what we processed a year ago.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "paid-subscriptions",
+      "segment": null,
+      "period_end": "2025-03-31",
+      "value": 270000000,
+      "value_as_written": "270 million",
+      "accession": "0001652044-25-000040",
+      "quote": "Driven by YouTube and Google One, we surpassed 270 million paid subscriptions.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "paid-subscriptions",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 300000000,
+      "value_as_written": "300 million",
+      "accession": "0001652044-25-000087",
+      "quote": "And we have over 300 million paid subscriptions led by Google One and YouTube Premium.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "paid-subscriptions",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 325000000,
+      "value_as_written": "325 million",
+      "accession": "0001652044-26-000012",
+      "quote": "YouTube’s annual revenues surpassed $60 billion across ads and subscriptions; we now have over 325 million paid subscriptions across consumer services, led by strong adoption for Google One and YouTube Premium.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "paid-subscriptions",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 350000000,
+      "value_as_written": "350 million",
+      "accession": "0001652044-26-000043",
+      "quote": "Overall the number of paid subscriptions has now reached 350 million, with YouTube and Google One being the key drivers.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "gemini-app-mau",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 650000000,
+      "value_as_written": "650 million",
+      "accession": "0001652044-25-000087",
+      "quote": "The Gemini App now has over 650 million monthly active users.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "gemini-app-mau",
+      "segment": null,
+      "period_end": "2025-12-31",
+      "value": 750000000,
+      "value_as_written": "750 million",
+      "accession": "0001652044-26-000012",
+      "quote": "Our first party models, like Gemini, now process over 10 billion tokens per minute via direct API use by our customers, and the Gemini App has grown to over 750 million monthly active users.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "gemini-app-mau",
+      "segment": null,
+      "period_end": "2026-06-30",
+      "value": 950000000,
+      "value_as_written": "950 million",
+      "accession": "0001652044-26-000066",
+      "quote": "Gemini models now process 22 billion API tokens per minute and the Gemini App has 950 million monthly active users.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "gemini-app-mau",
+      "segment": null,
+      "period_end": "2026-09-30",
+      "value": 1000000000,
+      "value_as_written": "one billion",
+      "accession": "0001652044-26-000080",
+      "quote": "On top of that, the Gemini app has reached one billion users",
+      "reviewed": false,
+      "note": "Release says 'one billion users', not explicitly monthly active users."
+    },
+    {
+      "kpi_id": "cloud-backlog",
+      "segment": null,
+      "period_end": "2025-09-30",
+      "value": 155000000000,
+      "value_as_written": "$155 billion",
+      "accession": "0001652044-25-000087",
+      "quote": "Google Cloud accelerated, ending the quarter with $155 billion in backlog.",
+      "reviewed": false
+    },
+    {
+      "kpi_id": "cloud-backlog",
+      "segment": null,
+      "period_end": "2026-03-31",
+      "value": 460000000000,
+      "value_as_written": "$460 billion",
+      "accession": "0001652044-26-000043",
+      "quote": "Google Cloud revenues grew 63% with backlog nearly doubling quarter on quarter to over $460 billion.",
+      "reviewed": false
+    }
+  ]
+}

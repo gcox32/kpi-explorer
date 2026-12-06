@@ -40,8 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# KPI extraction: raw EDGAR HTML is a re-fetchable cache; cleaned .md + manifest.json are committed
-/data/raw/**/*.html
+# KPI extraction: fetched filings and derived text are a re-buildable cache (→ object
+# storage later). Only human-authored data (data/catalog, data/eval) is committed.
+/data/raw/
 
 # claude code personal settings
 .claude/settings.local.json

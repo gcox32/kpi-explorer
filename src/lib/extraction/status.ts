@@ -34,13 +34,33 @@ export interface ExhibitStatus {
 
 export type StatusObservation = ValidatedObservation & { review: ObservationRow["review"]; runId: number };
 
+/** Validation status, overridden by a human decision when there is one. */
+export type PointStatus = Status | "approved" | "corrected" | "dismissed";
+
+export function effectiveStatus(o: StatusObservation): PointStatus {
+  switch (o.review?.decision) {
+    case "approve": return "approved";
+    case "correct": return "corrected";
+    case "reject": return "dismissed";
+    default: return o.status;
+  }
+}
+
+/** The value to show: a reviewer's correction wins over what was extracted. */
+export const effectiveValue = (o: StatusObservation) =>
+  o.review?.decision === "correct" && o.review.correctedValue !== null ? o.review.correctedValue : o.value;
+
+const RANK: Record<PointStatus, number> = { approved: 0, corrected: 0, verified: 1, needs_review: 2, rejected: 3, dismissed: 4 };
+
 /** One resolved point of a KPI series: the value we'd show, plus every observation behind it. */
 export interface SeriesPoint {
   kpiId: string;
   segment: string | null;
   periodEnd: string;
-  chosen: StatusObservation; // latest non-rejected filing wins
-  status: Status;
+  /** Human-reviewed first, then verified, then needs-review; latest filing breaks ties. */
+  chosen: StatusObservation;
+  value: number;
+  status: PointStatus;
   observations: StatusObservation[];
   agreeing: number; // other filings with the same value (cross-checks passed)
 }
@@ -54,7 +74,7 @@ export interface CompanyStatus {
   exhibits: ExhibitStatus[];
   observations: StatusObservation[];
   points: SeriesPoint[];
-  counts: Record<Status, number> & { points: number };
+  counts: Record<Status, number> & { reviewed: number; points: number };
   catalogSuggestions: { name: string; filings: number }[];
   cost: { input: number; output: number; cacheRead: number };
 }
@@ -97,23 +117,29 @@ export async function getCompanyStatus(ticker: string): Promise<CompanyStatus | 
   for (const o of observations) groups.set(seriesKey(o), [...(groups.get(seriesKey(o)) ?? []), o]);
   const points: SeriesPoint[] = [...groups.values()].map((obs) => {
     const ranked = [...obs].sort(
-      (a, b) => Number(a.status === "rejected") - Number(b.status === "rejected") || b.source.filing_date.localeCompare(a.source.filing_date),
+      (a, b) => RANK[effectiveStatus(a)] - RANK[effectiveStatus(b)] || b.source.filing_date.localeCompare(a.source.filing_date),
     );
     const chosen = ranked[0];
+    const value = effectiveValue(chosen);
     return {
       kpiId: chosen.kpi_id,
       segment: chosen.segment,
       periodEnd: chosen.period_end,
       chosen,
-      status: chosen.status,
-      observations: obs,
-      agreeing: obs.filter((o) => o !== chosen && o.status !== "rejected" && o.value === chosen.value).length,
+      value,
+      status: effectiveStatus(chosen),
+      observations: ranked,
+      agreeing: ranked.filter((o) => o !== chosen && RANK[effectiveStatus(o)] < 3 && effectiveValue(o) === value).length,
     };
   });
   points.sort((a, b) => a.kpiId.localeCompare(b.kpiId) || (a.segment ?? "").localeCompare(b.segment ?? "") || a.periodEnd.localeCompare(b.periodEnd));
 
-  const counts = { verified: 0, needs_review: 0, rejected: 0, points: points.length };
-  for (const o of observations) counts[o.status]++;
+  // Machine statuses of observations still awaiting a person; reviewed ones are counted apart.
+  const counts = { verified: 0, needs_review: 0, rejected: 0, reviewed: 0, points: points.length };
+  for (const o of observations) {
+    if (o.review) counts.reviewed++;
+    else counts[o.status]++;
+  }
 
   const suggestions = new Map<string, number>();
   for (const r of okRuns) for (const n of new Set(r.otherKpisSeen)) suggestions.set(n, (suggestions.get(n) ?? 0) + 1);

@@ -3,8 +3,16 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Counts, ObservationEvidence, StateLabel, StatusBadge } from "@/components/pipeline";
+import { PipelineButton, ReviewControls } from "@/components/pipeline-actions";
 import type { KpiDefinition } from "@/lib/extraction/catalog";
-import { getCompanyStatus, type CompanyStatus, type SeriesPoint } from "@/lib/extraction/status";
+import { pipelineWritesEnabled } from "@/lib/extraction/permissions";
+import {
+  effectiveStatus,
+  effectiveValue,
+  getCompanyStatus,
+  type CompanyStatus,
+  type SeriesPoint,
+} from "@/lib/extraction/status";
 import { formatDate, formatPeriod, formatValue } from "@/lib/format";
 
 export async function generateMetadata({ params }: PageProps<"/pipeline/[ticker]">) {
@@ -26,7 +34,10 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
   const s = await getCompanyStatus(decodeURIComponent(ticker));
   if (!s) notFound();
 
-  const queue = s.observations.filter((o) => o.status !== "verified");
+  const canWrite = pipelineWritesEnabled();
+  const queue = s.observations.filter((o) => o.status !== "verified" && !o.review);
+  const reviewed = s.observations.filter((o) => o.review);
+  const outstanding = s.exhibits.filter((e) => e.state !== "current").length;
   return (
     <div className="space-y-10">
       <div>
@@ -52,6 +63,24 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
             </span>
           )}
         </p>
+        {canWrite && s.catalog && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <PipelineButton
+              action="extractOutstanding"
+              fields={{ ticker: s.company.ticker }}
+              label={outstanding ? `Extract ${outstanding} outstanding` : "Extract outstanding"}
+              pendingLabel="Extracting… (can take minutes)"
+              title="Calls the model for every exhibit that is missing, stale or failed. Current extractions are kept."
+            />
+            <PipelineButton
+              action="revalidate"
+              fields={{ ticker: s.company.ticker }}
+              label="Re-validate"
+              pendingLabel="Validating…"
+              title="Re-run the deterministic checks over stored extractions. No model calls."
+            />
+          </div>
+        )}
       </div>
 
       {!s.catalog && (
@@ -65,11 +94,11 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
 
       <Section title="Review queue" subtitle="Observations a person should check before they are shown as reported figures.">
         {queue.length === 0 ? (
-          <Empty>{s.observations.length ? "Nothing to review: every observation verified." : "No observations yet."}</Empty>
+          <Empty>{s.observations.length ? "Nothing to review." : "No observations yet."}</Empty>
         ) : (
           <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
             {queue.map((o) => (
-              <li key={o.id}className="grid gap-3 p-4 md:grid-cols-[14rem_1fr]">
+              <li key={o.id} className="grid gap-3 p-4 md:grid-cols-[14rem_1fr]">
                 <div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={o.status} />
@@ -78,18 +107,41 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
                   <div className="mt-1 text-sm font-medium">{kpiName(s, o.kpi_id)}</div>
                   <div className="text-lg tabular-nums">{fmt(s, o.kpi_id, o.value)}</div>
                 </div>
-                <ObservationEvidence o={o} />
+                <div className="space-y-3">
+                  <ObservationEvidence o={o} />
+                  {canWrite && <ReviewControls observationId={o.id} reviewed={false} />}
+                </div>
               </li>
             ))}
           </ul>
         )}
       </Section>
 
+      {reviewed.length > 0 && (
+        <Section title="Reviewed" subtitle="Human decisions. They override validation, and carry over when a re-extraction reads the same value.">
+          <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+            {reviewed.map((o) => (
+              <li key={o.id} className="grid gap-3 p-4 md:grid-cols-[14rem_1fr]">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <StatusBadge status={effectiveStatus(o)} />
+                    <span className="text-xs text-muted">{formatPeriod(o.period_end)}</span>
+                  </div>
+                  <div className="mt-1 text-sm font-medium">{kpiName(s, o.kpi_id)}</div>
+                  <div className="text-lg tabular-nums">{fmt(s, o.kpi_id, effectiveValue(o))}</div>
+                </div>
+                <ObservationEvidence o={o} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       {s.catalog && (
         <Section title="KPI series" subtitle="One point per quarter; the latest non-rejected filing wins. Expand a row for its evidence.">
           <div className="space-y-6">
             {s.catalog.kpis.map((k) => (
-              <KpiSeriesTable key={k.id} s={s} kpi={k} points={s.points.filter((p) => p.kpiId === k.id)} />
+              <KpiSeriesTable key={k.id} s={s} kpi={k} points={s.points.filter((p) => p.kpiId === k.id)} canWrite={canWrite} />
             ))}
           </div>
         </Section>
@@ -108,10 +160,11 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
                 <th className="px-3 py-2 font-medium">Obs</th>
                 <th className="px-3 py-2 font-medium">Not found</th>
                 <th className="px-3 py-2 font-medium">Model</th>
+                {canWrite && <th className="px-3 py-2 font-medium" />}
               </tr>
             </thead>
             <tbody>
-              {s.exhibits.map((e) => (
+              {s.exhibits.map((e, i) => (
                 <tr key={e.exhibit.id} className="border-b border-border last:border-0">
                   <td className="px-3 py-2 whitespace-nowrap">{formatDate(e.filing.filingDate)}</td>
                   <td className="px-3 py-2 text-muted">{formatPeriod(e.filing.fiscalPeriodEnd)}</td>
@@ -129,6 +182,20 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
                   <td className="px-3 py-2 text-xs text-muted">
                     {e.run ? `${e.run.model} · ${e.run.effort} · catalog v${e.run.catalogVersion}` : "—"}
                   </td>
+                  {canWrite && (
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {/* One button per filing: re-runs all of its exhibits. */}
+                      {s.catalog && s.exhibits[i - 1]?.filing.accession !== e.filing.accession && (
+                        <PipelineButton
+                          action="rerunFiling"
+                          fields={{ ticker: s.company.ticker, accession: e.filing.accession }}
+                          label="Re-run"
+                          pendingLabel="Running…"
+                          title="Extract this filing again with the active catalog (one model call per exhibit)."
+                        />
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -151,7 +218,17 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
   );
 }
 
-function KpiSeriesTable({ s, kpi, points }: { s: CompanyStatus; kpi: KpiDefinition; points: SeriesPoint[] }) {
+function KpiSeriesTable({
+  s,
+  kpi,
+  points,
+  canWrite,
+}: {
+  s: CompanyStatus;
+  kpi: KpiDefinition;
+  points: SeriesPoint[];
+  canWrite: boolean;
+}) {
   return (
     <div className="rounded-xl border border-border bg-surface">
       <div className="border-b border-border px-4 py-3">
@@ -176,7 +253,7 @@ function KpiSeriesTable({ s, kpi, points }: { s: CompanyStatus; kpi: KpiDefiniti
                     {formatPeriod(p.periodEnd)}
                     {p.segment ? ` · ${p.segment}` : ""}
                   </span>
-                  <span className="tabular-nums">{fmt(s, p.kpiId, p.chosen.value)}</span>
+                  <span className="tabular-nums">{fmt(s, p.kpiId, p.value)}</span>
                   <StatusBadge status={p.status} />
                   <span className="text-xs text-muted">
                     {p.observations.length} source{p.observations.length === 1 ? "" : "s"}
@@ -186,9 +263,10 @@ function KpiSeriesTable({ s, kpi, points }: { s: CompanyStatus; kpi: KpiDefiniti
                 <div className="space-y-4 px-4 pb-4">
                   {p.observations.map((o) => (
                     <div key={o.id} className="flex gap-3">
-                      <StatusBadge status={o.status} />
-                      <div className="min-w-0 flex-1">
+                      <StatusBadge status={effectiveStatus(o)} />
+                      <div className="min-w-0 flex-1 space-y-2">
                         <ObservationEvidence o={o} />
+                        {canWrite && <ReviewControls observationId={o.id} reviewed={!!o.review} />}
                       </div>
                     </div>
                   ))}

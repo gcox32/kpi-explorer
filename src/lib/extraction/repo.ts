@@ -226,9 +226,47 @@ export async function insertRun(r: NewRun): Promise<number> {
           status: "needs_review",
         })),
       )}`;
+      // Carry human reviews forward: a re-extraction of the same exhibit that reads the same
+      // value for the same KPI/segment/period inherits the latest review of the earlier observation.
+      await tx`
+        insert into reviews (observation_id, decision, corrected_value, note, reviewer)
+        select distinct on (n.id) n.id, v.decision, v.corrected_value, v.note, v.reviewer
+        from observations n
+        join observations o
+          on o.ticker = n.ticker and o.kpi_id = n.kpi_id and o.segment is not distinct from n.segment
+         and o.period_end = n.period_end and o.value = n.value and o.run_id <> n.run_id
+        join extraction_runs pr on pr.id = o.run_id and pr.exhibit_id = ${r.exhibitId}
+        join lateral (
+          select decision, corrected_value, note, reviewer, created_at from reviews
+          where observation_id = o.id order by created_at desc, id desc limit 1
+        ) v on true
+        where n.run_id = ${id}
+        order by n.id, v.created_at desc`;
     }
     return Number(id);
   });
+}
+
+export type ReviewDecision = "approve" | "reject" | "correct";
+
+export async function insertReview(r: {
+  observationId: number;
+  decision: ReviewDecision;
+  correctedValue?: number | null;
+  note?: string | null;
+  reviewer: string;
+}) {
+  await db()`
+    insert into reviews (observation_id, decision, corrected_value, note, reviewer)
+    values (${r.observationId}, ${r.decision}, ${r.decision === "correct" ? r.correctedValue ?? null : null},
+            ${r.note || null}, ${r.reviewer})`;
+}
+
+/** Which company and exhibit an observation belongs to (for authorization and refresh). */
+export async function getObservationOwner(id: number): Promise<{ ticker: string; exhibitId: number } | null> {
+  const [row] = await db()<{ ticker: string; exhibitId: number }[]>`
+    select o.ticker, r.exhibit_id as "exhibitId" from observations o join extraction_runs r on r.id = o.run_id where o.id = ${id}`;
+  return row ? { ticker: row.ticker, exhibitId: Number(row.exhibitId) } : null;
 }
 
 const runCols = (sql: ReturnType<typeof db>) => sql`
@@ -268,7 +306,7 @@ export async function getObservations(runIds: number[]): Promise<ObservationRow[
            o.value, o.approximate, o.quote, o.status, o.checks,
            (select json_build_object('decision', v.decision, 'correctedValue', v.corrected_value, 'note', v.note,
                                      'reviewer', v.reviewer, 'createdAt', v.created_at)
-              from reviews v where v.observation_id = o.id order by v.created_at desc limit 1) as review
+              from reviews v where v.observation_id = o.id order by v.created_at desc, v.id desc limit 1) as review
     from observations o
     where o.run_id in ${sql(runIds)}
     order by o.id`;

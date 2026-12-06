@@ -11,15 +11,15 @@
  * Success bar (KPI_EXTRACTION_PLAN.md §1): ≥ 98% of auto-accepted (verified) points match
  * ground truth exactly, and no verified point without a verified quote (true by construction).
  */
+import "./env";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { closeDb } from "../../src/lib/extraction/db";
 import type { Effort } from "../../src/lib/extraction/llm";
 import { extractCompany, validateCompany } from "../../src/lib/extraction/pipeline";
 import { readGroundTruth, type GroundTruthLabel } from "../../src/lib/extraction/schema";
-import { dataDir, repoRoot } from "../../src/lib/extraction/store";
+import { dataDir } from "../../src/lib/extraction/store";
 import { seriesKey, type ValidatedObservation } from "../../src/lib/extraction/validate";
-
-try { process.loadEnvFile(`${repoRoot()}/.env.local`); } catch { /* optional */ }
 
 // $ per million tokens: input, output, cache read, cache write (5-minute).
 const PRICES: Record<string, [number, number, number, number]> = {
@@ -55,10 +55,13 @@ async function evalTicker(ticker: string, args: ReturnType<typeof parseArgs>) {
   const accessions = [...new Set(gt.labels.map((l) => l.accession))];
 
   console.log(`\n${ticker}: extracting ${accessions.length} labelled filings…`);
-  const { records, failures, fresh } = await extractCompany(ticker, {
+  const summary = await extractCompany(ticker, {
     model: args.model, effort: args.effort, force: args.force, accessions, log: console.log,
   });
-  const obs = await validateCompany(ticker, records);
+  const validated = await validateCompany(ticker);
+  const exhibitAccession = new Map(validated.filings.flatMap((f) => f.exhibits.map((x) => [x.id, f.accession] as const)));
+  const runs = validated.runs.filter((r) => accessions.includes(exhibitAccession.get(r.exhibitId)!));
+  const obs = validated.observations.filter((o) => accessions.includes(o.source.accession));
 
   // Index ground truth by series key (value is the same whichever filing printed it).
   const truth = new Map<string, GroundTruthLabel>();
@@ -81,26 +84,26 @@ async function evalTicker(ticker: string, args: ReturnType<typeof parseArgs>) {
   const outOfWindow = obs.filter((o) => !truth.has(seriesKey(o)) && o.period_end < minPeriod);
 
   const byStatus = (s: string) => obs.filter((o) => o.status === s).length;
-  const usage = records.reduce(
-    (a, r) => ({ in: a.in + r.usage.input, out: a.out + r.usage.output, cr: a.cr + r.usage.cache_read, cw: a.cw + r.usage.cache_write }),
+  const usage = runs.reduce(
+    (a, r) => ({ in: a.in + r.inputTokens, out: a.out + r.outputTokens, cr: a.cr + r.cacheReadTokens, cw: a.cw + r.cacheWriteTokens }),
     { in: 0, out: 0, cr: 0, cw: 0 },
   );
-  const model = records[0]?.model ?? args.model ?? "claude-opus-5-5";
+  const model = runs[0]?.model ?? args.model ?? "claude-opus-5-5";
   const price = PRICES[Object.keys(PRICES).find((k) => model.startsWith(k)) ?? "claude-opus-5-5"];
   const cost = (usage.in * price[0] + usage.out * price[1] + usage.cr * price[2] + usage.cw * price[3]) / 1e6;
   const barOk = verified.length > 0 && (verified.length - verifiedWrong.length) / verified.length >= 0.98;
 
   console.log(`
-  ── ${ticker} scorecard ─────────────────────────────  ${model} · effort ${records[0]?.effort ?? "?"} · ${records[0]?.prompt_version ?? "?"}
-  documents            ${records.length} (${fresh} fresh, ${records.length - fresh} cached)${failures.length ? `, ${failures.length} FAILED` : ""}
+  ── ${ticker} scorecard ─────────────────────────────  ${model} · effort ${runs[0]?.effort ?? "?"} · ${runs[0]?.promptVersion ?? "?"} · catalog v${validated.catalog?.version ?? "?"}
+  documents            ${runs.length} (${summary.extracted} extracted now, ${summary.reused} reused)${summary.failed.length ? `, ${summary.failed.length} FAILED` : ""}
   observations         ${obs.length}  verified ${byStatus("verified")} · needs_review ${byStatus("needs_review")} · rejected ${byStatus("rejected")}
   recall               ${pct(gt.labels.length - missed.length, gt.labels.length)}  (${gt.labels.length - missed.length}/${gt.labels.length} labels found in their filing)
   value accuracy       ${pct(scored.length - wrong.length, scored.length)}  (${scored.length - wrong.length}/${scored.length} labelled-key observations)
   auto-accept accuracy ${pct(verified.length - verifiedWrong.length, verified.length)}  (${verified.length - verifiedWrong.length}/${verified.length} verified)  ${barOk ? "✓ meets 98% bar" : "✗ below 98% bar"}
   auto-verify share    ${pct(verified.length, scored.length)} of labelled-key observations
   false positives      ${extra.length} unlabelled in-window observations${outOfWindow.length ? ` (+${outOfWindow.length} before the labelled window, ignored)` : ""}
-  catalog suggestions  ${[...new Set(records.flatMap((r) => r.result.other_kpis_seen))].join(", ") || "none"}
-  cost (this run)      $${cost.toFixed(3)} for fresh calls  ·  tokens in ${usage.in} out ${usage.out} cache-read ${usage.cr}`);
+  catalog suggestions  ${[...new Set(runs.flatMap((r) => r.otherKpisSeen))].join(", ") || "none"}
+  extraction cost      $${cost.toFixed(3)} for the runs scored  ·  tokens in ${usage.in} out ${usage.out} cache-read ${usage.cr}`);
 
   const show = (title: string, lines: string[]) => {
     if (!lines.length) return;
@@ -113,7 +116,7 @@ async function evalTicker(ticker: string, args: ReturnType<typeof parseArgs>) {
   show("FALSE POSITIVES", extra.map((o) => `${o.status.padEnd(12)} ${fmt(o)} [${o.source.accession}] "${o.quote.slice(0, 100)}"`));
   show("REJECTED", obs.filter((o) => o.status === "rejected").map((o) => `${fmt(o)}: ${o.checks.filter((c) => !c.ok).map((c) => `${c.rule} (${c.detail})`).join("; ")}`));
   show("NEEDS REVIEW", obs.filter((o) => o.status === "needs_review").map((o) => `${fmt(o)}: ${o.checks.filter((c) => !c.ok).map((c) => `${c.rule} (${c.detail})`).join("; ")}`));
-  show("FAILED DOCUMENTS", failures.map((f) => `${f.file}: ${f.error}`));
+  show("FAILED DOCUMENTS", summary.failed.map((f) => `${f.exhibit}: ${f.error}`));
   const unreviewed = gt.labels.filter((l) => !l.reviewed).length;
   if (unreviewed) console.log(`\n  note: ${unreviewed}/${gt.labels.length} ground-truth labels are not yet human-reviewed`);
   return barOk;
@@ -124,10 +127,9 @@ async function run() {
   if (!args.tickers.length) throw new Error("no ground truth in data/eval/");
   let allOk = true;
   for (const t of args.tickers) allOk = (await evalTicker(t, args)) && allOk;
-  process.exit(allOk ? 0 : 1);
+  process.exitCode = allOk ? 0 : 1;
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run()
+  .catch((err) => { console.error(err); process.exitCode = 1; })
+  .finally(closeDb);

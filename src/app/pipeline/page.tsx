@@ -44,7 +44,7 @@ async function Overview() {
         <tbody>
           {statuses.map((s) => {
             const current = s.exhibits.filter((e) => e.state === "current").length;
-            const stale = s.exhibits.filter((e) => e.state === "stale").length;
+            const stale = s.exhibits.filter((e) => e.state === "stale" || e.state === "failed").length;
             const latest = s.filings.at(-1);
             return (
               <tr key={s.company.ticker} className="border-b border-border last:border-0">
@@ -62,14 +62,14 @@ async function Overview() {
                   {s.catalog ? (
                     `${s.catalog.kpis.length} KPIs`
                   ) : (
-                    <span className="text-muted">{s.hasProposedCatalog ? "proposed, unreviewed" : "none"}</span>
+                    <span className="text-muted">{s.proposedCatalog ? "proposed, unreviewed" : "none"}</span>
                   )}
                 </td>
                 <td className="px-4 py-3 tabular-nums">
                   {s.catalog ? (
                     <>
                       {current}/{s.exhibits.length}
-                      {stale > 0 && <span className="ml-2 text-xs text-sample-fg">{stale} stale</span>}
+                      {stale > 0 && <span className="ml-2 text-xs text-sample-fg">{stale} stale/failed</span>}
                     </>
                   ) : (
                     <span className="text-muted">—</span>

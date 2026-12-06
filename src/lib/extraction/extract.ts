@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { Catalog } from "./catalog";
 import type { ExtractionCompany } from "./companies";
 import { callStructured, DEFAULT_MODEL, type Effort } from "./llm";
-import type { ExhibitRef, ManifestEntry } from "./manifest";
+import type { ExhibitRow, FilingRow } from "./repo";
 
 /** Bump when SYSTEM or the schema changes: cached extractions with an older version are re-run. */
 export const EXTRACT_PROMPT_VERSION = "extract@1";
@@ -65,7 +65,7 @@ Catalog:
 ${JSON.stringify(catalog.kpis, null, 2)}`;
 }
 
-export function userPrompt(filing: ManifestEntry, exhibit: ExhibitRef, markdown: string): string {
+export function userPrompt(filing: FilingRow, exhibit: ExhibitRow, markdown: string): string {
   return `Filing: ${filing.form} filed ${filing.filingDate} (accession ${filing.accession}), exhibit ${exhibit.type} "${exhibit.description}".
 This release most likely reports the fiscal quarter ending ${filing.fiscalPeriodEnd}; trust the document's own text over this hint.
 
@@ -74,59 +74,36 @@ ${markdown}
 </document>`;
 }
 
-export interface ExtractionRecord {
-  ticker: string;
-  accession: string;
-  exhibit: string; // EX-99.1
-  file: string;
-  filing_date: string;
-  url: string;
-  prompt_version: string;
-  converter: string | undefined;
-  text_sha256: string | undefined;
-  model: string;
-  effort: Effort;
-  extracted_at: string;
-  usage: { input: number; output: number; cache_read: number; cache_write: number };
+export interface ExtractionOutput {
   result: Extraction;
+  model: string; // the model that served it (a fallback may differ from the one requested)
+  usage: { input: number; output: number; cacheRead: number; cacheWrite: number };
 }
 
 export async function extractDocument(opts: {
   company: ExtractionCompany;
   catalog: Catalog;
-  filing: ManifestEntry;
-  exhibit: ExhibitRef;
+  filing: FilingRow;
+  exhibit: ExhibitRow;
   markdown: string;
   model?: string;
   effort?: Effort;
-}): Promise<ExtractionRecord> {
-  const effort = opts.effort ?? "medium";
+}): Promise<ExtractionOutput> {
   const { data, model, usage } = await callStructured({
     schema: Extraction,
     system: systemPrompt(opts.company, opts.catalog),
     user: userPrompt(opts.filing, opts.exhibit, opts.markdown),
     model: opts.model ?? DEFAULT_MODEL,
-    effort,
+    effort: opts.effort ?? "medium",
   });
   return {
-    ticker: opts.company.ticker,
-    accession: opts.filing.accession,
-    exhibit: opts.exhibit.type,
-    file: opts.exhibit.file,
-    filing_date: opts.filing.filingDate,
-    url: opts.exhibit.url,
-    prompt_version: EXTRACT_PROMPT_VERSION,
-    converter: opts.exhibit.converter,
-    text_sha256: opts.exhibit.textSha256,
+    result: data,
     model,
-    effort,
-    extracted_at: new Date().toISOString(),
     usage: {
       input: usage.input_tokens,
       output: usage.output_tokens,
-      cache_read: usage.cache_read_input_tokens ?? 0,
-      cache_write: usage.cache_creation_input_tokens ?? 0,
+      cacheRead: usage.cache_read_input_tokens ?? 0,
+      cacheWrite: usage.cache_creation_input_tokens ?? 0,
     },
-    result: data,
   };
 }

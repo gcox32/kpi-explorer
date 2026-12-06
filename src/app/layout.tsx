@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import { CompanySearch } from "@/components/company-search";
 import "./globals.css";
 
@@ -16,8 +17,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <SpeedInsights />
       <body className="flex min-h-full flex-col">
+        {/* Reads search params on the client, so it needs a Suspense boundary under cacheComponents. */}
+        <Suspense>
+          <SpeedInsights />
+        </Suspense>
         <header className="sticky top-0 z-20 border-b border-border bg-surface/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
             <Link href="/" className="shrink-0 text-sm font-semibold tracking-tight">

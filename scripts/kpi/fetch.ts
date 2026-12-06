@@ -1,25 +1,19 @@
 /**
- * M0: discover → download → clean earnings releases.
+ * Discover → download → clean earnings releases.
  *
- *   npm run kpi:fetch                         # META UBER ABNB DUOL
+ *   npm run kpi:fetch                         # every company in companies.ts with releases (not SPOT)
  *   npm run kpi:fetch -- UBER --since 2025-01-01
- *   npm run kpi:fetch -- --reclean            # rebuild .md from cached .html, no network
+ *   npm run kpi:fetch -- --reclean            # re-convert cached HTML (new converter version), no network
  *
- * Writes to the filing store (data/raw/ locally, gitignored), per ticker:
- *   {ticker}/{accession}.{ex-99-N}.html  as fetched from EDGAR (immutable)
- *   {ticker}/{accession}.{ex-99-N}.md    cleaned markdown, tables preserved
- *   {ticker}/manifest.json               one entry per filing
+ * Raw HTML → object store ("{ticker}/{accession}.{ex-99-n}.html"; data/raw/ locally).
+ * Companies, filings, exhibits and cleaned text → Postgres.
  */
-import { getCompany, type ExtractionCompany } from "../../src/lib/extraction/companies";
+import "./env";
+import { COMPANIES, getCompany, type ExtractionCompany } from "../../src/lib/extraction/companies";
+import { closeDb } from "../../src/lib/extraction/db";
 import { CONVERTER_VERSION, htmlToMarkdown } from "../../src/lib/extraction/html-to-markdown";
-import {
-  exhibitKey,
-  lastQuarterEndBefore,
-  type ManifestEntry,
-  readManifest,
-  sha256,
-  writeManifest,
-} from "../../src/lib/extraction/manifest";
+import { lastQuarterEndBefore } from "../../src/lib/extraction/periods";
+import { ensureCompany, getFilings, saveDocumentText, upsertExhibit, upsertFiling } from "../../src/lib/extraction/repo";
 import {
   archiveBase,
   isEarningsRelease,
@@ -28,11 +22,9 @@ import {
   pickReleaseExhibits,
   secText,
 } from "../../src/lib/extraction/sec-filings";
-import { filingStore, repoRoot } from "../../src/lib/extraction/store";
+import { filingStore } from "../../src/lib/extraction/store";
 
-try { process.loadEnvFile(`${repoRoot()}/.env.local`); } catch { /* optional */ }
-
-const DEFAULT_TICKERS = ["META", "UBER", "ABNB", "DUOL"];
+const DEFAULT_TICKERS = COMPANIES.filter((c) => !c.releaseForms.includes("6-K")).map((c) => c.ticker);
 
 function parseArgs(argv: string[]) {
   const tickers: string[] = [];
@@ -47,35 +39,37 @@ function parseArgs(argv: string[]) {
   return { tickers: tickers.length ? tickers : DEFAULT_TICKERS, since, reclean };
 }
 
-async function discover(company: ExtractionCompany, since: string, known: Map<string, ManifestEntry>) {
+const rawKey = (ticker: string, accession: string, type: string) =>
+  `${ticker}/${accession}.${type.toLowerCase().replace(/\./g, "-")}.html`;
+
+/** Record new filings and their exhibits (filings already in the DB are not re-requested). */
+async function discover(company: ExtractionCompany, since: string) {
+  const known = new Set((await getFilings(company.ticker)).map((f) => f.accession));
   const filings = (await listFilings(company.cik, since)).filter((f) => isEarningsRelease(f, company));
-  const entries: ManifestEntry[] = [];
+  let added = 0;
   for (const f of filings) {
-    const cached = known.get(f.accession);
-    if (cached) { entries.push(cached); continue; }
+    if (known.has(f.accession)) continue;
     const exhibits = pickReleaseExhibits(await listFilingDocuments(company.cik, f.accession));
     if (!exhibits.length) {
       console.warn(`  ! ${f.accession} (${f.form} ${f.filingDate}): no EX-99 HTML exhibit, skipped`);
       continue;
     }
-    entries.push({
+    await upsertFiling({
       accession: f.accession,
+      ticker: company.ticker,
       form: f.form,
       filingDate: f.filingDate,
-      reportDate: f.reportDate,
+      reportDate: f.reportDate || null,
       items: f.items,
       fiscalPeriodEnd: lastQuarterEndBefore(f.filingDate, company.fiscalYearEndMonth),
       filingUrl: archiveBase(company.cik, f.accession),
-      exhibits: exhibits.map((d) => ({
-        type: d.type,
-        name: d.name,
-        description: d.description,
-        url: d.url,
-        file: `${f.accession}.${d.type.toLowerCase().replace(/\./g, "-")}`,
-      })),
     });
+    for (const d of exhibits) {
+      await upsertExhibit({ accession: f.accession, type: d.type, name: d.name, description: d.description, url: d.url, rawKey: null });
+    }
+    added++;
   }
-  return entries;
+  return added;
 }
 
 async function run() {
@@ -83,40 +77,33 @@ async function run() {
   const store = filingStore();
   for (const ticker of tickers) {
     const company = getCompany(ticker);
-    const known = new Map((await readManifest(store, ticker)).map((e) => [e.accession, e]));
+    await ensureCompany(company);
+    console.log(`${ticker}: ${reclean ? "re-converting cached releases" : `discovering releases since ${since}`}`);
+    if (!reclean) console.log(`  ${await discover(company, since)} new filings`);
 
-    console.log(`${ticker}: ${reclean ? "recleaning cached releases" : `discovering releases since ${since}`}`);
-    const entries = reclean ? [...known.values()] : await discover(company, since, known);
-
-    for (const e of entries) {
+    for (const f of await getFilings(ticker)) {
       const parts: string[] = [];
-      for (const x of e.exhibits) {
-        const htmlKey = exhibitKey(ticker, x.file, "html");
-        let html = await store.get(htmlKey);
+      for (const x of f.exhibits) {
+        const key = x.rawKey ?? rawKey(ticker, f.accession, x.type);
+        let html = await store.get(key);
         if (html === null) {
-          if (reclean) { console.warn(`  ! ${x.file}: not cached`); continue; }
+          if (reclean) { console.warn(`  ! ${key}: not cached`); continue; }
           html = await secText(x.url);
-          await store.put(htmlKey, html);
+          await store.put(key, html);
         }
+        if (x.rawKey !== key) await upsertExhibit({ ...x, rawKey: key });
+        // Skip conversion when the latest text already came from this converter version.
+        if (x.text?.converter === CONVERTER_VERSION && !reclean) { parts.push(`${x.type} ✓`); continue; }
         const md = htmlToMarkdown(html);
-        await store.put(exhibitKey(ticker, x.file, "md"), md);
-        x.converter = CONVERTER_VERSION;
-        x.textSha256 = sha256(md);
+        const t = await saveDocumentText(x.id, CONVERTER_VERSION, md);
         const tables = md.split("\n").filter((l) => /^\| ---/.test(l)).length;
-        parts.push(`${x.type} ${(md.length / 1000).toFixed(0)}k/${tables}t`);
+        parts.push(`${x.type} ${(md.length / 1000).toFixed(0)}k/${tables}t${x.text && x.text.sha256 !== t.sha256 ? " (changed)" : ""}`);
       }
-      console.log(`  ${e.filingDate} ${e.form.padEnd(5)} ${e.accession}  FQ ${e.fiscalPeriodEnd}  ${parts.join(", ")}`);
+      console.log(`  ${f.filingDate} ${f.form.padEnd(5)} ${f.accession}  FQ ${f.fiscalPeriodEnd}  ${parts.join(", ")}`);
     }
-
-    // Merge with anything previously known (a narrower --since must not drop entries).
-    const merged = new Map(known);
-    for (const e of entries) merged.set(e.accession, e);
-    await writeManifest(store, ticker, [...merged.values()]);
-    console.log(`  ${merged.size} filings in manifest\n`);
   }
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run()
+  .catch((err) => { console.error(err); process.exitCode = 1; })
+  .finally(closeDb);

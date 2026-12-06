@@ -1,88 +1,99 @@
 /**
- * Read-only pipeline status for the backend view: what's fetched, cataloged,
- * extracted and validated per company. Never calls the model.
+ * Read-only pipeline status for the backend view, straight from Postgres.
+ * Never calls the model and never re-validates: it shows what is stored.
  */
 import { existsSync } from "node:fs";
-import { catalogPath, readCatalog, type Catalog } from "./catalog";
+import type { Catalog } from "./catalog";
 import { COMPANIES, type ExtractionCompany } from "./companies";
-import { EXTRACT_PROMPT_VERSION, type ExtractionRecord } from "./extract";
-import { readManifest, type ManifestEntry } from "./manifest";
-import { loadCachedExtractions, validateCompany } from "./pipeline";
+import { runFreshness, type RunFreshness } from "./pipeline";
+import {
+  getActiveCatalog,
+  getFilings,
+  getLatestCatalog,
+  getLatestRuns,
+  getObservations,
+  type CatalogRow,
+  type ExhibitRow,
+  type FilingRow,
+  type ObservationRow,
+  type RunRow,
+} from "./repo";
 import { groundTruthPath, readGroundTruth, type GroundTruth } from "./schema";
-import { filingStore } from "./store";
 import { seriesKey, type Status, type ValidatedObservation } from "./validate";
 
-export type ExtractionState = "current" | "stale" | "missing";
+export type ExtractionState = RunFreshness;
 
 export interface ExhibitStatus {
-  filing: ManifestEntry;
-  exhibitType: string;
-  file: string;
-  url: string;
+  filing: FilingRow;
+  exhibit: ExhibitRow;
   state: ExtractionState;
-  /** Why it is stale, e.g. "prompt extract@1 → extract@2". */
-  staleReason?: string;
-  record?: ExtractionRecord;
+  reason?: string;
+  run?: RunRow;
+  observationCount: number;
 }
+
+export type StatusObservation = ValidatedObservation & { review: ObservationRow["review"]; runId: number };
 
 /** One resolved point of a KPI series: the value we'd show, plus every observation behind it. */
 export interface SeriesPoint {
   kpiId: string;
   segment: string | null;
   periodEnd: string;
-  chosen: ValidatedObservation; // latest non-rejected filing wins
+  chosen: StatusObservation; // latest non-rejected filing wins
   status: Status;
-  observations: ValidatedObservation[];
+  observations: StatusObservation[];
   agreeing: number; // other filings with the same value (cross-checks passed)
 }
 
 export interface CompanyStatus {
   company: ExtractionCompany;
-  catalog: Catalog | null;
-  hasProposedCatalog: boolean;
+  catalog: (CatalogRow & { catalog: Catalog }) | null;
+  proposedCatalog: CatalogRow | null;
   groundTruth: GroundTruth | null;
-  filings: ManifestEntry[];
+  filings: FilingRow[];
   exhibits: ExhibitStatus[];
-  observations: ValidatedObservation[];
+  observations: StatusObservation[];
   points: SeriesPoint[];
   counts: Record<Status, number> & { points: number };
   catalogSuggestions: { name: string; filings: number }[];
   cost: { input: number; output: number; cacheRead: number };
 }
 
-function exhibitState(exhibit: ManifestEntry["exhibits"][number], rec: ExtractionRecord | undefined): Pick<ExhibitStatus, "state" | "staleReason"> {
-  if (!rec) return { state: "missing" };
-  if (rec.prompt_version !== EXTRACT_PROMPT_VERSION) return { state: "stale", staleReason: `prompt ${rec.prompt_version} → ${EXTRACT_PROMPT_VERSION}` };
-  if (rec.text_sha256 !== exhibit.textSha256) return { state: "stale", staleReason: "document text changed since extraction" };
-  return { state: "current" };
-}
-
 export async function getCompanyStatus(ticker: string): Promise<CompanyStatus | null> {
   const company = COMPANIES.find((c) => c.ticker === ticker.toUpperCase());
   if (!company) return null;
-  const store = filingStore();
 
-  const filings = await readManifest(store, company.ticker);
-  const catalog = existsSync(catalogPath(company.ticker)) ? readCatalog(company.ticker) : null;
+  const [filings, active, proposed, latestRuns, okRuns] = await Promise.all([
+    getFilings(company.ticker),
+    getActiveCatalog(company.ticker),
+    getLatestCatalog(company.ticker, "proposed"),
+    getLatestRuns(company.ticker),
+    getLatestRuns(company.ticker, { succeededOnly: true }),
+  ]);
+  const rows = await getObservations(okRuns.map((r) => r.id));
   const groundTruth = existsSync(groundTruthPath(company.ticker)) ? readGroundTruth(company.ticker) : null;
-  const records = catalog ? await loadCachedExtractions(company.ticker) : [];
-  const byFile = new Map(records.map((r) => [r.file, r]));
 
+  const latestByExhibit = new Map(latestRuns.map((r) => [r.exhibitId, r]));
+  const okRunById = new Map(okRuns.map((r) => [r.id, r]));
+  const exhibitById = new Map(filings.flatMap((f) => f.exhibits.map((x) => [x.id, { filing: f, exhibit: x }] as const)));
+
+  const observations: StatusObservation[] = rows.map((o) => {
+    const { filing, exhibit } = exhibitById.get(okRunById.get(o.runId)!.exhibitId)!;
+    return { ...o, source: { accession: filing.accession, exhibit: exhibit.type, filing_date: filing.filingDate, url: exhibit.url } };
+  });
+
+  const obsPerRun = new Map<number, number>();
+  for (const o of observations) obsPerRun.set(o.runId, (obsPerRun.get(o.runId) ?? 0) + 1);
   const exhibits: ExhibitStatus[] = filings.flatMap((filing) =>
-    filing.exhibits.map((x) => ({
-      filing,
-      exhibitType: x.type,
-      file: x.file,
-      url: x.url,
-      record: byFile.get(x.file),
-      ...exhibitState(x, byFile.get(x.file)),
-    })),
+    filing.exhibits.map((exhibit) => {
+      const run = latestByExhibit.get(exhibit.id);
+      const fresh = runFreshness(run, exhibit, active?.version ?? null);
+      return { filing, exhibit, run, ...fresh, observationCount: run ? obsPerRun.get(run.id) ?? 0 : 0 };
+    }),
   );
 
-  const observations = catalog && records.length ? await validateCompany(company.ticker, records) : [];
-
   // Resolve one point per KPI/segment/period.
-  const groups = new Map<string, ValidatedObservation[]>();
+  const groups = new Map<string, StatusObservation[]>();
   for (const o of observations) groups.set(seriesKey(o), [...(groups.get(seriesKey(o)) ?? []), o]);
   const points: SeriesPoint[] = [...groups.values()].map((obs) => {
     const ranked = [...obs].sort(
@@ -105,12 +116,12 @@ export async function getCompanyStatus(ticker: string): Promise<CompanyStatus | 
   for (const o of observations) counts[o.status]++;
 
   const suggestions = new Map<string, number>();
-  for (const r of records) for (const n of new Set(r.result.other_kpis_seen)) suggestions.set(n, (suggestions.get(n) ?? 0) + 1);
+  for (const r of okRuns) for (const n of new Set(r.otherKpisSeen)) suggestions.set(n, (suggestions.get(n) ?? 0) + 1);
 
   return {
     company,
-    catalog,
-    hasProposedCatalog: existsSync(catalogPath(company.ticker).replace(/\.json$/, ".proposed.json")),
+    catalog: active && { ...active, catalog: { ticker: company.ticker, kpis: active.kpis } },
+    proposedCatalog: proposed,
     groundTruth,
     filings,
     exhibits,
@@ -118,18 +129,14 @@ export async function getCompanyStatus(ticker: string): Promise<CompanyStatus | 
     points,
     counts,
     catalogSuggestions: [...suggestions].map(([name, filings]) => ({ name, filings })).sort((a, b) => b.filings - a.filings),
-    cost: records.reduce(
-      (a, r) => ({ input: a.input + r.usage.input, output: a.output + r.usage.output, cacheRead: a.cacheRead + r.usage.cache_read }),
+    cost: okRuns.reduce(
+      (a, r) => ({ input: a.input + r.inputTokens, output: a.output + r.outputTokens, cacheRead: a.cacheRead + r.cacheReadTokens }),
       { input: 0, output: 0, cacheRead: 0 },
     ),
   };
 }
 
 export async function getAllStatuses(): Promise<CompanyStatus[]> {
-  const out: CompanyStatus[] = [];
-  for (const c of COMPANIES) {
-    const s = await getCompanyStatus(c.ticker);
-    if (s) out.push(s);
-  }
-  return out;
+  const out = await Promise.all(COMPANIES.map((c) => getCompanyStatus(c.ticker)));
+  return out.filter((s): s is CompanyStatus => s !== null);
 }

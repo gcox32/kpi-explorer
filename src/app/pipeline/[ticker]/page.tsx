@@ -42,7 +42,7 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
         </div>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <span>{s.filings.length} filings</span>
-          <span>{s.catalog ? `${s.catalog.kpis.length} catalog KPIs` : "no reviewed catalog"}</span>
+          <span>{s.catalog ? `catalog v${s.catalog.version} · ${s.catalog.kpis.length} KPIs` : "no active catalog"}</span>
           <span>{s.counts.points} resolved points</span>
           <Counts {...s.counts} />
           {s.cost.input > 0 && (
@@ -56,10 +56,10 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
 
       {!s.catalog && (
         <p className="rounded-lg bg-sample-bg p-3 text-sm text-sample-fg">
-          No reviewed catalog yet.{" "}
-          {s.hasProposedCatalog
-            ? `Review data/catalog/${s.company.ticker}.proposed.json and save it as ${s.company.ticker}.json.`
-            : `Run npm run kpi:catalog -- ${s.company.ticker} to propose one.`}
+          No active catalog yet.{" "}
+          {s.proposedCatalog
+            ? `v${s.proposedCatalog.version} was proposed: review data/catalog/${s.company.ticker}.proposed.json, save it as ${s.company.ticker}.json, then run npm run kpi:catalog -- activate ${s.company.ticker}.`
+            : `Run npm run kpi:catalog -- propose ${s.company.ticker}.`}
         </p>
       )}
 
@@ -68,8 +68,8 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
           <Empty>{s.observations.length ? "Nothing to review: every observation verified." : "No observations yet."}</Empty>
         ) : (
           <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
-            {queue.map((o, i) => (
-              <li key={i} className="grid gap-3 p-4 md:grid-cols-[14rem_1fr]">
+            {queue.map((o) => (
+              <li key={o.id}className="grid gap-3 p-4 md:grid-cols-[14rem_1fr]">
                 <div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={o.status} />
@@ -112,22 +112,22 @@ async function CompanyPipeline({ params }: { params: Promise<{ ticker: string }>
             </thead>
             <tbody>
               {s.exhibits.map((e) => (
-                <tr key={e.file} className="border-b border-border last:border-0">
+                <tr key={e.exhibit.id} className="border-b border-border last:border-0">
                   <td className="px-3 py-2 whitespace-nowrap">{formatDate(e.filing.filingDate)}</td>
                   <td className="px-3 py-2 text-muted">{formatPeriod(e.filing.fiscalPeriodEnd)}</td>
                   <td className="px-3 py-2 text-muted">{e.filing.form}</td>
                   <td className="px-3 py-2">
-                    <a className="hover:underline" href={e.url} target="_blank" rel="noreferrer">
-                      {e.exhibitType} ↗
+                    <a className="hover:underline" href={e.exhibit.url} target="_blank" rel="noreferrer">
+                      {e.exhibit.type} ↗
                     </a>
                   </td>
                   <td className="px-3 py-2">
-                    <StateLabel state={e.state} reason={e.staleReason} />
+                    <StateLabel state={e.state} reason={e.reason} />
                   </td>
-                  <td className="px-3 py-2 tabular-nums">{e.record?.result.observations.length ?? "—"}</td>
-                  <td className="px-3 py-2 text-xs text-muted">{e.record?.result.not_found.join(", ") || "—"}</td>
+                  <td className="px-3 py-2 tabular-nums">{e.run?.status === "succeeded" ? e.observationCount : "—"}</td>
+                  <td className="px-3 py-2 text-xs text-muted">{e.run?.notFound.join(", ") || "—"}</td>
                   <td className="px-3 py-2 text-xs text-muted">
-                    {e.record ? `${e.record.model} · ${e.record.effort}` : "—"}
+                    {e.run ? `${e.run.model} · ${e.run.effort} · catalog v${e.run.catalogVersion}` : "—"}
                   </td>
                 </tr>
               ))}
@@ -184,8 +184,8 @@ function KpiSeriesTable({ s, kpi, points }: { s: CompanyStatus; kpi: KpiDefiniti
                   </span>
                 </summary>
                 <div className="space-y-4 px-4 pb-4">
-                  {p.observations.map((o, i) => (
-                    <div key={i} className="flex gap-3">
+                  {p.observations.map((o) => (
+                    <div key={o.id} className="flex gap-3">
                       <StatusBadge status={o.status} />
                       <div className="min-w-0 flex-1">
                         <ObservationEvidence o={o} />

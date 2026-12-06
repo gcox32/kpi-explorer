@@ -18,10 +18,11 @@ export interface Check {
 }
 
 export interface ValidatedObservation extends Observation {
+  id: number;
   status: Status;
   checks: Check[];
   /** Where it came from: set by the caller. */
-  source: { accession: string; exhibit: string; file: string; filing_date: string; url: string };
+  source: { accession: string; exhibit: string; filing_date: string; url: string };
 }
 
 // ---------------------------------------------------------------------------

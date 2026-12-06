@@ -1,24 +1,25 @@
 /**
- * M1: propose a KPI catalog for a company, for a human to edit and commit.
+ * KPI catalogs (versioned in Postgres; one active version per company).
  *
- *   npm run kpi:catalog -- META
+ *   npm run kpi:catalog -- propose META          # model proposes → saved as status 'proposed',
+ *                                                #   and written to data/catalog/META.proposed.json for editing
+ *   npm run kpi:catalog -- activate META         # data/catalog/META.json → new active version
+ *   npm run kpi:catalog -- activate META path/to/file.json
+ *   npm run kpi:catalog -- show META             # print the active version
  *
- * Reads the 3 most recent releases plus the oldest one in the window (so metrics
- * that were discontinued or renamed show up), and writes
- *   data/catalog/{ticker}.proposed.json
- * Review it, edit, and save as data/catalog/{ticker}.json. Extraction only ever
- * reads the reviewed file.
+ * Until the backend has a catalog editor, the JSON file is the editing surface and
+ * `activate` publishes it. Activating a new version makes existing extractions stale.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import "./env";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { Catalog, catalogPath } from "../../src/lib/extraction/catalog";
 import { getCompany } from "../../src/lib/extraction/companies";
+import { closeDb } from "../../src/lib/extraction/db";
 import { callStructured } from "../../src/lib/extraction/llm";
-import { exhibitKey, readManifest } from "../../src/lib/extraction/manifest";
-import { filingStore, repoRoot } from "../../src/lib/extraction/store";
-
-try { process.loadEnvFile(`${repoRoot()}/.env.local`); } catch { /* optional */ }
+import { ensureCompany, getActiveCatalog, getDocumentText, getFilings, saveCatalog } from "../../src/lib/extraction/repo";
+import { repoRoot } from "../../src/lib/extraction/store";
 
 const Proposal = z.object({
   catalog: Catalog,
@@ -53,23 +54,20 @@ Rules:
 - Values like "3.64 billion" are reported in base units: unit "count", not "billions".
 - Quarterly only. Q4 releases also give full-year figures; the catalog is about quarterly.`;
 
-async function run() {
-  const ticker = (process.argv[2] ?? "").toUpperCase();
-  if (!ticker) throw new Error("usage: npm run kpi:catalog -- <TICKER>");
+async function propose(ticker: string) {
   const company = getCompany(ticker);
-  const store = filingStore();
-  const manifest = (await readManifest(store, ticker)).filter((e) => !e.form.endsWith("/A"));
-  if (!manifest.length) throw new Error(`no releases for ${ticker}: run npm run kpi:fetch -- ${ticker} first`);
+  const filings = (await getFilings(ticker)).filter((f) => !f.form.endsWith("/A"));
+  if (!filings.length) throw new Error(`no releases for ${ticker}: run npm run kpi:fetch -- ${ticker} first`);
 
-  const picks = [...new Set([manifest[0], ...manifest.slice(-3)])];
+  // Oldest in the window (catches discontinued metrics) + the three most recent.
+  const picks = [...new Set([filings[0], ...filings.slice(-3)])];
   const docs: string[] = [];
-  for (const e of picks) {
-    for (const x of e.exhibits) {
-      const md = await store.get(exhibitKey(ticker, x.file, "md"));
-      if (md) docs.push(`<document filing_date="${e.filingDate}" quarter_end="${e.fiscalPeriodEnd}" exhibit="${x.type}">\n${md}\n</document>`);
+  for (const f of picks) {
+    for (const x of f.exhibits) {
+      if (!x.text) continue;
+      docs.push(`<document filing_date="${f.filingDate}" quarter_end="${f.fiscalPeriodEnd}" exhibit="${x.type}">\n${await getDocumentText(x.text.id)}\n</document>`);
     }
   }
-
   const user = `Company: ${company.name} (${ticker}), fiscal year ends in month ${company.fiscalYearEndMonth}.
 Ticker for the catalog: ${ticker}.
 
@@ -79,18 +77,50 @@ ${docs.join("\n\n")}`;
 
   console.log(`${ticker}: proposing catalog from ${picks.length} filings (${docs.length} documents)…`);
   const { data, model, usage } = await callStructured({ schema: Proposal, system: SYSTEM, user, effort: "high" });
+  const version = await saveCatalog(ticker, data.catalog.kpis, "proposed", `model:${model}`, { excluded: data.excluded });
 
   const out = catalogPath(ticker).replace(/\.json$/, ".proposed.json");
   mkdirSync(path.dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify({ ...data.catalog, _proposal: { model, excluded: data.excluded } }, null, 2) + "\n");
+  writeFileSync(out, JSON.stringify({ ticker, kpis: data.catalog.kpis }, null, 2) + "\n");
 
-  console.log(`  ${data.catalog.kpis.length} KPIs: ${data.catalog.kpis.map((k) => k.id).join(", ")}`);
+  console.log(`  v${version} (proposed): ${data.catalog.kpis.map((k) => k.id).join(", ")}`);
   console.log(`  excluded: ${data.excluded.map((x) => x.name).join(", ")}`);
   console.log(`  tokens: in ${usage.input_tokens}, out ${usage.output_tokens}  (${model})`);
-  console.log(`  → ${path.relative(repoRoot(), out)}  (review, then save as ${ticker}.json)`);
+  console.log(`  → ${path.relative(repoRoot(), out)}: review, save as ${ticker}.json, then: npm run kpi:catalog -- activate ${ticker}`);
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+async function activate(ticker: string, file?: string) {
+  const p = file ? path.resolve(file) : catalogPath(ticker);
+  const catalog = Catalog.parse(JSON.parse(readFileSync(p, "utf8")));
+  if (catalog.ticker !== ticker) throw new Error(`${p} is for ${catalog.ticker}, not ${ticker}`);
+  const current = await getActiveCatalog(ticker);
+  if (current && JSON.stringify(current.kpis) === JSON.stringify(catalog.kpis)) {
+    console.log(`${ticker}: v${current.version} is already active with identical KPIs; nothing to do`);
+    return;
+  }
+  const version = await saveCatalog(ticker, catalog.kpis, "active", `file:${path.relative(repoRoot(), p)}`);
+  console.log(`${ticker}: v${version} active (${catalog.kpis.length} KPIs)${current ? `, v${current.version} superseded: extractions are now stale` : ""}`);
+}
+
+async function show(ticker: string) {
+  const c = await getActiveCatalog(ticker);
+  if (!c) return console.log(`${ticker}: no active catalog`);
+  console.log(`${ticker} v${c.version} (${c.source}, ${c.createdAt})`);
+  for (const k of c.kpis) console.log(`  ${k.id.padEnd(26)} ${k.unit.padEnd(8)} ${k.basis}`);
+}
+
+async function run() {
+  const [cmd, rawTicker, file] = process.argv.slice(2);
+  const ticker = (rawTicker ?? "").toUpperCase();
+  if (!ticker || !["propose", "activate", "show"].includes(cmd)) {
+    throw new Error("usage: npm run kpi:catalog -- <propose|activate|show> <TICKER> [file]");
+  }
+  await ensureCompany(getCompany(ticker));
+  if (cmd === "propose") await propose(ticker);
+  else if (cmd === "activate") await activate(ticker, file);
+  else await show(ticker);
+}
+
+run()
+  .catch((err) => { console.error(err); process.exitCode = 1; })
+  .finally(closeDb);

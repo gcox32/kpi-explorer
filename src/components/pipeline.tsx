@@ -20,6 +20,7 @@ export function StatusBadge({ status }: { status: Status }) {
 const STATE_STYLE: Record<ExtractionState, string> = {
   current: "text-good",
   stale: "text-sample-fg",
+  failed: "text-bad",
   missing: "text-muted",
 };
 

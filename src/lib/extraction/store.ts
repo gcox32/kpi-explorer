@@ -49,7 +49,7 @@ export class FsStore implements DocumentStore {
 
 /** Nearest ancestor of the cwd that has a package.json: stable whatever directory a script runs from. */
 export function repoRoot(from = process.cwd()): string {
-  let dir = path.resolve(from);
+  let dir = path.resolve(/*turbopackIgnore: true*/ from);
   while (!existsSync(path.join(dir, "package.json"))) {
     const up = path.dirname(dir);
     if (up === dir) throw new Error(`no package.json above ${from}`);

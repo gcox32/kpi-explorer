@@ -1,11 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { updateTag } from "next/cache";
 import { COMPANIES } from "@/lib/extraction/companies";
 import { assertPipelineWrites, reviewerName } from "@/lib/extraction/permissions";
 import { extractCompany, validateCompany } from "@/lib/extraction/pipeline";
 import { getFilings, getObservationOwner, insertReview, type ReviewDecision } from "@/lib/extraction/repo";
 import { parseWritten } from "@/lib/extraction/validate";
+import { companyKpisTag } from "@/lib/providers/filings";
 
 export interface ActionResult {
   ok: boolean;
@@ -51,7 +52,7 @@ export async function reviewObservation(_prev: ActionResult | null, form: FormDa
   const note = String(form.get("note") ?? "").trim().slice(0, 1000) || null;
 
   await insertReview({ observationId: id, decision, correctedValue, note, reviewer: reviewerName() });
-  refresh();
+  updateTag(companyKpisTag(owner.ticker)); // company page charts; also re-renders this page
   return { ok: true, message: decision === "correct" ? `Corrected to ${correctedValue}` : `${decision === "approve" ? "Approved" : "Rejected"}` };
 }
 
@@ -66,7 +67,7 @@ export async function rerunFiling(_prev: ActionResult | null, form: FormData): P
   try {
     const s = await extractCompany(ticker, { accessions: [accession], force: true });
     await validateCompany(ticker);
-    refresh();
+    updateTag(companyKpisTag(ticker));
     return s.failed.length ? fail(`Failed: ${s.failed.map((f) => f.error).join("; ")}`) : { ok: true, message: `Re-extracted ${s.extracted} exhibit(s)` };
   } catch (e) {
     return fail((e as Error).message);
@@ -81,7 +82,7 @@ export async function extractOutstanding(_prev: ActionResult | null, form: FormD
   try {
     const s = await extractCompany(ticker);
     await validateCompany(ticker);
-    refresh();
+    updateTag(companyKpisTag(ticker));
     const msg = `${s.extracted} extracted, ${s.reused} already current`;
     return s.failed.length ? fail(`${msg}, ${s.failed.length} failed: ${s.failed[0].error}`) : { ok: true, message: msg };
   } catch (e) {
@@ -95,6 +96,6 @@ export async function revalidate(_prev: ActionResult | null, form: FormData): Pr
   const ticker = knownTicker(form.get("ticker"));
   if (!ticker) return fail("Unknown company");
   const v = await validateCompany(ticker);
-  refresh();
+  updateTag(companyKpisTag(ticker));
   return { ok: true, message: `Validated ${v.observations.length} observations` };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import type { Company, KpiSeries } from "../types";
+import { filingsProvider } from "./filings";
 import { sampleProvider } from "./sample";
 import { secFinancialsProvider } from "./sec-financials";
 import type { KpiProvider } from "./types";
@@ -8,7 +9,7 @@ import type { KpiProvider } from "./types";
  * Provider order matters: when two providers return a series with the same id,
  * the earlier one wins. Put the most authoritative sources first.
  */
-const PROVIDERS: KpiProvider[] = [sampleProvider, secFinancialsProvider];
+const PROVIDERS: KpiProvider[] = [filingsProvider, sampleProvider, secFinancialsProvider];
 
 export interface CompanyKpis {
   series: KpiSeries[];
@@ -28,5 +29,10 @@ export async function getCompanyKpis(company: Company): Promise<CompanyKpis> {
     }
     for (const s of r.value) if (!byId.has(s.id) && s.points.length) byId.set(s.id, s);
   });
-  return { series: [...byId.values()], errors };
+  let series = [...byId.values()];
+  // Never mix sample and reported operating KPIs: once real ones exist, drop the samples.
+  if (series.some((s) => s.category === "operating" && !s.provenance.isSample)) {
+    series = series.filter((s) => !s.provenance.isSample);
+  }
+  return { series, errors };
 }

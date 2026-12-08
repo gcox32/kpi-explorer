@@ -1,11 +1,11 @@
 /**
  * KPI catalogs (versioned in Postgres; one active version per company).
  *
- *   npm run kpi:catalog -- propose META          # model proposes → saved as status 'proposed',
- *                                                #   and written to data/catalog/META.proposed.json for editing
- *   npm run kpi:catalog -- activate META         # data/catalog/META.json → new active version
- *   npm run kpi:catalog -- activate META path/to/file.json
- *   npm run kpi:catalog -- show META             # print the active version
+ *   npm run kpi:catalog -- propose GOOGL         # model proposes → saved as status 'proposed',
+ *                                                #   and written to data/catalog/GOOGL.proposed.json for editing
+ *   npm run kpi:catalog -- activate GOOGL        # data/catalog/GOOGL.json → new active version
+ *   npm run kpi:catalog -- activate GOOGL path/to/file.json
+ *   npm run kpi:catalog -- show GOOGL            # print the active version
  *
  * Until the backend has a catalog editor, the JSON file is the editing surface and
  * `activate` publishes it. Activating a new version makes existing extractions stale.
@@ -18,7 +18,7 @@ import { Catalog, catalogPath } from "../../src/lib/extraction/catalog";
 import { getCompany } from "../../src/lib/extraction/companies";
 import { closeDb } from "../../src/lib/extraction/db";
 import { callStructured } from "../../src/lib/extraction/llm";
-import { ensureCompany, getActiveCatalog, getDocumentText, getFilings, saveCatalog } from "../../src/lib/extraction/repo";
+import { getActiveCatalog, getDocumentText, getFilings, saveCatalog } from "../../src/lib/extraction/repo";
 import { repoRoot } from "../../src/lib/extraction/store";
 
 const Proposal = z.object({
@@ -55,7 +55,7 @@ Rules:
 - Quarterly only. Q4 releases also give full-year figures; the catalog is about quarterly.`;
 
 async function propose(ticker: string) {
-  const company = getCompany(ticker);
+  const company = await getCompany(ticker);
   const filings = (await getFilings(ticker)).filter((f) => !f.form.endsWith("/A"));
   if (!filings.length) throw new Error(`no releases for ${ticker}: run npm run kpi:fetch -- ${ticker} first`);
 
@@ -115,7 +115,7 @@ async function run() {
   if (!ticker || !["propose", "activate", "show"].includes(cmd)) {
     throw new Error("usage: npm run kpi:catalog -- <propose|activate|show> <TICKER> [file]");
   }
-  await ensureCompany(getCompany(ticker));
+  await getCompany(ticker); // fails with a hint if the company is not in the pipeline
   if (cmd === "propose") await propose(ticker);
   else if (cmd === "activate") await activate(ticker, file);
   else await show(ticker);

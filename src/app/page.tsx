@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { CompanySearch } from "@/components/company-search";
-import { SAMPLE_TICKERS } from "@/lib/providers/sample";
+import { getPublishedCompanies } from "@/lib/providers/filings";
 
 export default function Home() {
   return (
@@ -13,22 +15,35 @@ export default function Home() {
       <div className="mt-8">
         <CompanySearch size="lg" autoFocus />
       </div>
-      <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted">Try:</span>
-        {SAMPLE_TICKERS.map((t) => (
-          <Link
-            key={t}
-            href={`/company/${t}`}
-            className="rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs hover:border-accent"
-          >
-            {t}
-          </Link>
-        ))}
-      </div>
-      <p className="mt-10 rounded-lg bg-sample-bg p-3 text-xs text-sample-fg">
-        Prototype: financials are live from SEC XBRL. Operating KPIs are <strong>sample data</strong> until a real
-        KPI source is connected.
+      <Suspense fallback={<div className="mt-6 h-7" />}>
+        <Featured />
+      </Suspense>
+      <p className="mt-10 text-xs text-muted">
+        Financials are live from SEC XBRL. Operating KPIs are extracted from earnings releases and checked
+        before they are published.
       </p>
+    </div>
+  );
+}
+
+/** Companies with published operating KPIs. Rendered per request so it never needs the database at build time. */
+async function Featured() {
+  await connection();
+  const companies = await getPublishedCompanies().catch(() => []);
+  if (!companies.length) return null;
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+      <span className="text-muted">Try:</span>
+      {companies.map((c) => (
+        <Link
+          key={c.ticker}
+          href={`/company/${c.ticker}`}
+          title={c.name}
+          className="rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs hover:border-accent"
+        >
+          {c.ticker}
+        </Link>
+      ))}
     </div>
   );
 }

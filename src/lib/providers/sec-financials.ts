@@ -184,7 +184,6 @@ async function getSecFinancials(cik: string): Promise<KpiSeries[]> {
       provenance: {
         provider: "sec-financials",
         providerLabel: "SEC XBRL",
-        isSample: false,
         note:
           m.kind !== "flow"
             ? undefined

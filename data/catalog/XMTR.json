@@ -1,0 +1,69 @@
+{
+  "ticker": "XMTR",
+  "kpis": [
+    {
+      "id": "active-buyers",
+      "name": "Active Buyers",
+      "definition": "Number of buyers (individuals who have placed an order to purchase on-demand parts or assemblies on the marketplace) who have made at least one purchase on the Xometry marketplace during the last twelve months.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "as of quarter end (trailing twelve-month activity window)",
+      "aliases": [
+        "Active Buyers",
+        "Marketplace Active Buyers"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Q3 2026 release also cited 'record net buyer additions of 4,255' for the quarter, which is the quarter-over-quarter change in this metric."
+    },
+    {
+      "id": "percentage-of-revenue-from-existing-accounts",
+      "name": "Percentage of Revenue from Existing Accounts",
+      "definition": "Share of marketplace revenue from existing accounts. An account is an individual entity (sole proprietor with a single buyer or corporate entity with multiple buyers) having purchased at least one part on the marketplace; an existing account is an account where at least one buyer has made a purchase on the marketplace.",
+      "unit": "percent",
+      "kind": "level",
+      "basis": "for the quarter",
+      "aliases": [
+        "Percentage of Revenue from Existing Accounts",
+        "Marketplace Percentage of Revenue from Existing Accounts"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Reported as a rounded whole percentage (e.g. 96%, 98%)."
+    },
+    {
+      "id": "accounts-ltm-spend-50k",
+      "name": "Accounts with Last Twelve-Months Spend of at Least $50,000",
+      "definition": "Number of accounts that have spent at least $50,000 on the Xometry marketplace in the most recent twelve-month period.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "as of quarter end (trailing twelve-month spend)",
+      "aliases": [
+        "Accounts with Last Twelve-Months Spend of at Least $50,000",
+        "Marketplace Accounts with Last Twelve-Months Spend of at least $50,000",
+        "Accounts with Last Twelve-Month Spend of At Least $50,000"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": null
+    },
+    {
+      "id": "active-paying-suppliers",
+      "name": "Active Paying Suppliers",
+      "definition": "Individuals or businesses who have purchased one or more supplier services (digital marketing services, data services, financial services or supplies) on Xometry's platforms during the last twelve months.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "as of quarter end (trailing twelve-month activity window)",
+      "aliases": [
+        "Active Paying Suppliers"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": "2023-12-31",
+      "notes": "Last seen in the Q4 2023 release; no longer in the key operating metrics table in 2026 releases (key metrics now marketplace-only). Exact last quarter reported may be later than 2023-12-31 given gaps in the release window. Q4 2023 value was affected by exit of the tools and materials (supplies) business."
+    }
+  ]
+}

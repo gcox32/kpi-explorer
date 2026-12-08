@@ -32,8 +32,6 @@ export interface KpiPoint {
 export interface KpiProvenance {
   provider: string; // provider id
   providerLabel: string; // human label
-  /** Illustrative data that must never be read as reported figures. */
-  isSample: boolean;
   note?: string;
 }
 

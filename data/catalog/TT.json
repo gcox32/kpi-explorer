@@ -1,0 +1,135 @@
+{
+  "ticker": "TT",
+  "kpis": [
+    {
+      "id": "bookings",
+      "name": "Bookings",
+      "definition": "Orders received from customers during the period (reported orders), in dollars.",
+      "unit": "currency",
+      "kind": "flow",
+      "basis": "total for the quarter",
+      "aliases": [
+        "Bookings",
+        "Strong bookings",
+        "Record bookings",
+        "All-time high bookings"
+      ],
+      "segments": [
+        "Americas",
+        "EMEA",
+        "Asia Pacific"
+      ],
+      "valid_from": "2023-12-31",
+      "valid_to": null,
+      "notes": "Reported in $ millions for the enterprise and each segment, with reported and organic Y-O-Y change columns."
+    },
+    {
+      "id": "organic-bookings-growth",
+      "name": "Organic bookings",
+      "definition": "Year-over-year change in organic bookings. Organic bookings are reported orders in the current period adjusted for the impact of currency and acquisitions. Through 2023 the adjustment also covered divestitures.",
+      "unit": "percent",
+      "kind": "flow",
+      "basis": "YoY % change for the quarter",
+      "aliases": [
+        "Organic bookings",
+        "Organic Y-O-Y Change",
+        "organic bookings up",
+        "organic bookings were up"
+      ],
+      "segments": [
+        "Americas",
+        "EMEA",
+        "Asia Pacific"
+      ],
+      "valid_from": "2023-12-31",
+      "valid_to": null,
+      "notes": "Non-GAAP adjusted growth rate of bookings. The definition dropped 'divestitures' between 2023 and 2026 releases; the measure is otherwise unchanged."
+    },
+    {
+      "id": "backlog",
+      "name": "Backlog",
+      "definition": "Dollar value of unfulfilled customer orders at period end.",
+      "unit": "currency",
+      "kind": "level",
+      "basis": "as of quarter end",
+      "aliases": [
+        "backlog",
+        "Record backlog"
+      ],
+      "segments": null,
+      "valid_from": "2023-12-31",
+      "valid_to": null,
+      "notes": "Stated in highlights ($6.9 billion at Q4 2023; $10.7B, $12.1B and $12.5B in 2026). Growth is sometimes given versus prior year-end (Q1) and sometimes YoY (Q2, Q3)."
+    },
+    {
+      "id": "americas-commercial-hvac-backlog-growth",
+      "name": "Americas Commercial HVAC backlog growth",
+      "definition": "Percentage change in backlog for the Americas Commercial HVAC business.",
+      "unit": "percent",
+      "kind": "level",
+      "basis": "% change as of quarter end (YoY in Q2/Q3 2026; versus prior year-end in Q1 2026)",
+      "aliases": [
+        "Americas Commercial HVAC up over 40 percent",
+        "Americas Commercial HVAC up 90 percent",
+        "Americas Commercial HVAC up approximately 80 percent"
+      ],
+      "segments": null,
+      "valid_from": "2026-03-31",
+      "valid_to": null,
+      "notes": "The comparison basis is inconsistent. Q1 2026 compares to year-end 2025; Q2 and Q3 2026 compare to the prior year."
+    },
+    {
+      "id": "book-to-bill",
+      "name": "Book-to-bill",
+      "definition": "Bookings received from customers during a period divided by revenue recorded during that same period.",
+      "unit": "percent",
+      "kind": "flow",
+      "basis": "ratio of quarter bookings to quarter revenue, expressed as a percent",
+      "aliases": [
+        "Book-to-bill",
+        "Book-to-bill was",
+        "Book-to-bill of"
+      ],
+      "segments": [
+        "Americas",
+        "EMEA",
+        "Asia Pacific"
+      ],
+      "valid_from": "2026-03-31",
+      "valid_to": null,
+      "notes": "Reported as a percent, e.g. 123 percent. Segment values are given from Q2 2026."
+    },
+    {
+      "id": "americas-commercial-hvac-bookings-growth",
+      "name": "Americas Commercial HVAC bookings growth",
+      "definition": "Year-over-year change in bookings for the Commercial HVAC business within the Americas segment.",
+      "unit": "percent",
+      "kind": "flow",
+      "basis": "YoY % change for the quarter",
+      "aliases": [
+        "Americas Commercial HVAC",
+        "Commercial HVAC which was up mid-teens year-over-year",
+        "Bookings strength led by Commercial HVAC, up 50 percent"
+      ],
+      "segments": null,
+      "valid_from": "2023-12-31",
+      "valid_to": null,
+      "notes": "Sometimes qualitative or approximate (e.g. 'mid-teens', 'approximately 40 percent'). Q3 2026 gave no number."
+    },
+    {
+      "id": "americas-applied-equipment-bookings-growth",
+      "name": "Applied equipment bookings growth",
+      "definition": "Year-over-year change in bookings for applied equipment within Americas Commercial HVAC.",
+      "unit": "percent",
+      "kind": "flow",
+      "basis": "YoY % change for the quarter",
+      "aliases": [
+        "applied equipment bookings up"
+      ],
+      "segments": null,
+      "valid_from": "2026-03-31",
+      "valid_to": null,
+      "notes": "Reported in Q1 2026 (up more than 160 percent) and Q2 2026 (up 130 percent); not given in Q3 2026."
+    }
+  ]
+}

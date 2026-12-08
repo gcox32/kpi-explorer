@@ -1,10 +1,9 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { COMPANIES } from "@/lib/extraction/companies";
 import { assertPipelineWrites, reviewerName } from "@/lib/extraction/permissions";
 import { extractCompany, validateCompany } from "@/lib/extraction/pipeline";
-import { getFilings, getObservationOwner, insertReview, type ReviewDecision } from "@/lib/extraction/repo";
+import { findCompany, getFilings, getObservationOwner, insertReview, type ReviewDecision } from "@/lib/extraction/repo";
 import { parseWritten } from "@/lib/extraction/validate";
 import { companyKpisTag } from "@/lib/providers/filings";
 
@@ -28,9 +27,9 @@ function fail(message: string): ActionResult {
   return { ok: false, message };
 }
 
-function knownTicker(raw: FormDataEntryValue | null): string | null {
+async function knownTicker(raw: FormDataEntryValue | null): Promise<string | null> {
   const t = String(raw ?? "").toUpperCase();
-  return COMPANIES.some((c) => c.ticker === t) ? t : null;
+  return t && (await findCompany(t)) ? t : null;
 }
 
 /** Approve, reject or correct one observation. Latest decision wins; history is kept. */
@@ -59,7 +58,7 @@ export async function reviewObservation(_prev: ActionResult | null, form: FormDa
 /** Re-extract one filing (all its exhibits) with the active catalog, then re-validate the company. */
 export async function rerunFiling(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   assertPipelineWrites();
-  const ticker = knownTicker(form.get("ticker"));
+  const ticker = await knownTicker(form.get("ticker"));
   const accession = String(form.get("accession") ?? "");
   if (!ticker) return fail("Unknown company");
   if (!(await getFilings(ticker, { accessions: [accession] })).length) return fail("Filing not found");
@@ -77,7 +76,7 @@ export async function rerunFiling(_prev: ActionResult | null, form: FormData): P
 /** Extract every exhibit that is missing, stale or failed; leave current ones alone. */
 export async function extractOutstanding(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   assertPipelineWrites();
-  const ticker = knownTicker(form.get("ticker"));
+  const ticker = await knownTicker(form.get("ticker"));
   if (!ticker) return fail("Unknown company");
   try {
     const s = await extractCompany(ticker);
@@ -93,7 +92,7 @@ export async function extractOutstanding(_prev: ActionResult | null, form: FormD
 /** Re-run deterministic validation over stored extractions (no model calls). */
 export async function revalidate(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   assertPipelineWrites();
-  const ticker = knownTicker(form.get("ticker"));
+  const ticker = await knownTicker(form.get("ticker"));
   if (!ticker) return fail("Unknown company");
   const v = await validateCompany(ticker);
   updateTag(companyKpisTag(ticker));

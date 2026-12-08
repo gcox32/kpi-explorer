@@ -66,7 +66,7 @@ export interface ExtractSummary {
 }
 
 export async function extractCompany(ticker: string, opts: ExtractOptions = {}): Promise<ExtractSummary> {
-  const company = getCompany(ticker);
+  const company = await getCompany(ticker);
   const active = await requireActiveCatalog(ticker);
   const model = opts.model ?? DEFAULT_MODEL;
   const effort = opts.effort ?? "medium";
@@ -126,7 +126,7 @@ export interface ValidatedCompany {
  * active catalog, then across documents. Statuses are written back to the database.
  */
 export async function validateCompany(ticker: string, opts: { save?: boolean } = {}): Promise<ValidatedCompany> {
-  const company = getCompany(ticker);
+  const company = await getCompany(ticker);
   const active = await getActiveCatalog(ticker);
   const filings = await getFilings(ticker);
   const runs = await getLatestRuns(ticker, { succeededOnly: true });

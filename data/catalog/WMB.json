@@ -1,0 +1,243 @@
+{
+  "ticker": "WMB",
+  "kpis": [
+    {
+      "id": "transmission-avg-daily-transportation-volumes",
+      "name": "Avg. daily transportation volumes (MMdth)",
+      "definition": "Average daily natural gas transportation volumes on Williams-operated interstate transmission pipelines, in million dekatherms (Tbtu converted to MMdth at one trillion Btu = one million dekatherms). MountainWest includes 100% of the operated equity-method investment White River Hub; Gulfstream includes 100% of the non-consolidated equity-method investment volumes.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Avg. daily transportation volumes (MMdth)",
+        "Natural Gas Transmission"
+      ],
+      "segments": [
+        "Transcontinental Gas Pipe Line",
+        "Northwest Pipeline LLC",
+        "MountainWest",
+        "Gulfstream - Non-consolidated"
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Reported in the Transmission & Gulf of Mexico segment table, renamed Transmission, Power & Gulf. MountainWest added after its acquisition on Feb 14, 2023; its Q1 2023 average was calculated over the period owned. Units are MMdth per day."
+    },
+    {
+      "id": "transmission-avg-daily-firm-reserved-capacity",
+      "name": "Avg. daily firm reserved capacity (MMdth)",
+      "definition": "Average daily firm reserved (contracted) capacity on Williams-operated interstate transmission pipelines, in million dekatherms.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily over the quarter",
+      "aliases": [
+        "Avg. daily firm reserved capacity (MMdth)"
+      ],
+      "segments": [
+        "Transcontinental Gas Pipe Line",
+        "Northwest Pipeline LLC",
+        "MountainWest",
+        "Gulfstream - Non-consolidated"
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "MountainWest reported from Q1 2023 after the acquisition. Units are MMdth per day."
+    },
+    {
+      "id": "gathering-volumes",
+      "name": "Gathering volumes (Bcf/d)",
+      "definition": "Average daily natural gas gathering volumes for operated assets, in Bcf/d. Consolidated excludes non-consolidated equity-method investments. Non-consolidated includes 100% of volumes of operated equity-method investments.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Gathering volumes (Bcf/d)"
+      ],
+      "segments": [
+        "Transmission, Power & Gulf (formerly Transmission & Gulf of Mexico)",
+        "Transmission & Gulf of Mexico - Non-consolidated",
+        "Northeast G&P - Consolidated",
+        "Northeast G&P - Non-consolidated",
+        "West",
+        "West - Non-consolidated"
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Transmission & Gulf non-consolidated breakdown (Discovery) was reported through at least 2023. By 2025 the segment reports a single line after Discovery was consolidated in 2024. West non-consolidated (Rocky Mountain Midstream) was reported through Q3 2023 and shows as zero from Q4 2023, when RMM became fully owned. Acquired assets are averaged over the period owned."
+    },
+    {
+      "id": "plant-inlet-natural-gas-volumes",
+      "name": "Plant inlet natural gas volumes (Bcf/d)",
+      "definition": "Average daily natural gas volumes at processing plant inlets for operated assets, in Bcf/d.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Plant inlet natural gas volumes (Bcf/d)"
+      ],
+      "segments": [
+        "Transmission, Power & Gulf (formerly Transmission & Gulf of Mexico)",
+        "Transmission & Gulf of Mexico - Non-consolidated",
+        "Northeast G&P - Consolidated",
+        "Northeast G&P - Non-consolidated",
+        "West",
+        "West - Non-consolidated"
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Same consolidated/non-consolidated structure changes as gathering volumes."
+    },
+    {
+      "id": "ngl-production",
+      "name": "NGL production (Mbbls/d)",
+      "definition": "Average daily natural gas liquids production at operated processing assets, in thousand barrels per day.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "NGL production (Mbbls/d)"
+      ],
+      "segments": [
+        "Transmission, Power & Gulf (formerly Transmission & Gulf of Mexico)",
+        "Transmission & Gulf of Mexico - Non-consolidated",
+        "Northeast G&P - Consolidated",
+        "Northeast G&P - Non-consolidated",
+        "West",
+        "West - Non-consolidated"
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Same consolidated/non-consolidated structure changes as gathering volumes."
+    },
+    {
+      "id": "ngl-equity-sales",
+      "name": "NGL equity sales (Mbbls/d)",
+      "definition": "Average daily NGL equity sales volumes (NGLs retained and sold for Williams' account) at operated processing assets, in thousand barrels per day.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "NGL equity sales (Mbbls/d)"
+      ],
+      "segments": [
+        "Transmission, Power & Gulf (formerly Transmission & Gulf of Mexico)",
+        "Transmission & Gulf of Mexico - Non-consolidated",
+        "Northeast G&P - Consolidated",
+        "Northeast G&P - Non-consolidated",
+        "West"
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "West non-consolidated did not report NGL equity sales."
+    },
+    {
+      "id": "gulf-crude-oil-transportation-volumes",
+      "name": "Crude oil transportation volumes (Mbbls/d)",
+      "definition": "Average daily crude oil transportation volumes on operated Gulf assets in the Transmission, Power & Gulf segment, in thousand barrels per day.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Crude oil transportation volumes (Mbbls/d)"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Segment formerly named Transmission & Gulf of Mexico."
+    },
+    {
+      "id": "west-ngl-and-crude-oil-transportation-volumes",
+      "name": "NGL and Crude Oil Transportation volumes (Mbbls/d)",
+      "definition": "Average daily NGL and crude oil transportation volumes in the West segment, including 100% of volumes of Overland Pass Pipeline Company (an operated equity-method investment), Rocky Mountain Midstream and Bluestem pipelines.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "NGL and Crude Oil Transportation volumes (Mbbls/d)"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": null
+    },
+    {
+      "id": "marketing-natural-gas-product-sales-volumes",
+      "name": "Product Sales Volumes - Natural Gas (Bcf/d)",
+      "definition": "Average daily natural gas product sales volumes of the Gas & NGL Marketing Services segment, in Bcf/d.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Product Sales Volumes",
+        "Natural Gas (Bcf/d)"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": null
+    },
+    {
+      "id": "marketing-ngl-product-sales-volumes",
+      "name": "Product Sales Volumes - NGLs (Mbbls/d)",
+      "definition": "Average daily NGL product sales volumes of the Gas & NGL Marketing Services segment, in thousand barrels per day.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Product Sales Volumes",
+        "NGLs (Mbbls/d)"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": null
+    },
+    {
+      "id": "other-natural-gas-net-product-sales-volumes",
+      "name": "Net Product Sales Volumes - Natural Gas (Bcf/d)",
+      "definition": "Average daily net natural gas product sales volumes from upstream operations in the Other segment, in Bcf/d.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Net Product Sales Volumes",
+        "Natural Gas (Bcf/d)"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": "Affected by the January 2026 sale of the South Mansfield upstream interests."
+    },
+    {
+      "id": "other-ngl-net-product-sales-volumes",
+      "name": "Net Product Sales Volumes - NGLs (Mbbls/d)",
+      "definition": "Average daily net NGL product sales volumes from upstream operations in the Other segment, in thousand barrels per day.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Net Product Sales Volumes",
+        "NGLs (Mbbls/d)"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": null
+    },
+    {
+      "id": "other-crude-oil-net-product-sales-volumes",
+      "name": "Net Product Sales Volumes - Crude Oil (Mbbls/d)",
+      "definition": "Average daily net crude oil product sales volumes from upstream operations in the Other segment, in thousand barrels per day.",
+      "unit": "count",
+      "kind": "level",
+      "basis": "average daily volume over the quarter",
+      "aliases": [
+        "Net Product Sales Volumes",
+        "Crude Oil (Mbbls/d)"
+      ],
+      "segments": null,
+      "valid_from": null,
+      "valid_to": null,
+      "notes": null
+    }
+  ]
+}

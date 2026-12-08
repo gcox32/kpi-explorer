@@ -70,14 +70,6 @@ export function KpiCard({ series }: { series: KpiSeries }) {
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          {series.provenance.isSample && (
-            <span
-              className="rounded bg-sample-bg px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-sample-fg uppercase"
-              title={series.provenance.note}
-            >
-              Sample data
-            </span>
-          )}
           <div className="flex overflow-hidden rounded-md border border-border text-[11px]" role="group" aria-label="View">
             {(["chart", "table"] as const).map((v) => (
               <button
@@ -158,7 +150,7 @@ export function KpiCard({ series }: { series: KpiSeries }) {
       <footer className="mt-3 flex items-center justify-between gap-2 text-[11px] text-muted">
         <span>
           Source: {series.provenance.providerLabel}
-          {series.provenance.note && !series.provenance.isSample ? ` · ${series.provenance.note}` : ""}
+          {series.provenance.note ? ` · ${series.provenance.note}` : ""}
         </span>
         {last.source?.url && (
           <a href={last.source.url} target="_blank" rel="noreferrer" className="shrink-0 hover:underline">

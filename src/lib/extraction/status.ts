@@ -4,14 +4,16 @@
  */
 import { existsSync } from "node:fs";
 import type { Catalog } from "./catalog";
-import { COMPANIES, type ExtractionCompany } from "./companies";
+import type { ExtractionCompany } from "./companies";
 import { runFreshness, type RunFreshness } from "./pipeline";
 import {
+  findCompany,
   getActiveCatalog,
   getFilings,
   getLatestCatalog,
   getLatestRuns,
   getObservations,
+  listCompanies,
   type CatalogRow,
   type ExhibitRow,
   type FilingRow,
@@ -80,7 +82,7 @@ export interface CompanyStatus {
 }
 
 export async function getCompanyStatus(ticker: string): Promise<CompanyStatus | null> {
-  const company = COMPANIES.find((c) => c.ticker === ticker.toUpperCase());
+  const company = await findCompany(ticker);
   if (!company) return null;
 
   const [filings, active, proposed, latestRuns, okRuns] = await Promise.all([
@@ -163,6 +165,6 @@ export async function getCompanyStatus(ticker: string): Promise<CompanyStatus | 
 }
 
 export async function getAllStatuses(): Promise<CompanyStatus[]> {
-  const out = await Promise.all(COMPANIES.map((c) => getCompanyStatus(c.ticker)));
+  const out = await Promise.all((await listCompanies()).map((c) => getCompanyStatus(c.ticker)));
   return out.filter((s): s is CompanyStatus => s !== null);
 }

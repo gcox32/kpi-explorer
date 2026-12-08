@@ -1,7 +1,9 @@
 /**
- * Companies covered by the filing-extraction pipeline.
- * Shared by the scripts in scripts/kpi/ and (later) the filings provider.
+ * Companies covered by the filing-extraction pipeline. The list lives in Postgres
+ * (kpi.companies); add and remove companies with `npm run kpi:company`.
  */
+import { findCompany } from "./repo";
+
 export interface ExtractionCompany {
   ticker: string;
   cik: string; // zero-padded to 10 digits
@@ -12,18 +14,9 @@ export interface ExtractionCompany {
   fiscalYearEndMonth: number;
 }
 
-export const COMPANIES: ExtractionCompany[] = [
-  { ticker: "META", cik: "0001326801", name: "Meta Platforms, Inc.", releaseForms: ["8-K", "8-K/A"], fiscalYearEndMonth: 12 },
-  { ticker: "UBER", cik: "0001543151", name: "Uber Technologies, Inc", releaseForms: ["8-K", "8-K/A"], fiscalYearEndMonth: 12 },
-  { ticker: "ABNB", cik: "0001559720", name: "Airbnb, Inc.", releaseForms: ["8-K", "8-K/A"], fiscalYearEndMonth: 12 },
-  { ticker: "GOOGL", cik: "0001652044", name: "Alphabet Inc.", releaseForms: ["8-K", "8-K/A"], fiscalYearEndMonth: 12 },
-  { ticker: "DUOL", cik: "0001562088", name: "Duolingo, Inc.", releaseForms: ["8-K", "8-K/A"], fiscalYearEndMonth: 12 },
-  // Stretch goal (M6): foreign filer, quarterly results on 6-K.
-  { ticker: "SPOT", cik: "0001639920", name: "Spotify Technology S.A.", releaseForms: ["6-K"], fiscalYearEndMonth: 12 },
-];
-
-export function getCompany(ticker: string): ExtractionCompany {
-  const c = COMPANIES.find((x) => x.ticker === ticker.toUpperCase());
-  if (!c) throw new Error(`Unknown ticker ${ticker}. Known: ${COMPANIES.map((x) => x.ticker).join(", ")}`);
+/** A pipeline company, or an error that says how to add it. */
+export async function getCompany(ticker: string): Promise<ExtractionCompany> {
+  const c = await findCompany(ticker);
+  if (!c) throw new Error(`${ticker.toUpperCase()} is not in the pipeline: npm run kpi:company -- add ${ticker.toUpperCase()}`);
   return c;
 }

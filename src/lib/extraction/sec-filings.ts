@@ -32,6 +32,40 @@ export const secText = async (url: string) => (await secFetch(url)).text();
 export const secJson = async <T>(url: string) => (await (await secFetch(url)).json()) as T;
 
 // ---------------------------------------------------------------------------
+// Company lookup
+
+/**
+ * Build a pipeline company from EDGAR: CIK from the ticker directory; name, fiscal
+ * year end and filer type from the submissions file. Companies that file 20-F/6-K
+ * and no 10-K/10-Q are foreign filers whose quarterly results come on 6-K.
+ */
+export async function lookupCompany(ticker: string, opts: { fiscalYearEndMonth?: number } = {}): Promise<ExtractionCompany> {
+  const t = ticker.toUpperCase();
+  const dir = await secJson<Record<string, { cik_str: number; ticker: string; title: string }>>(
+    "https://www.sec.gov/files/company_tickers.json",
+  );
+  const row = Object.values(dir).find((r) => r.ticker.toUpperCase() === t);
+  if (!row) throw new Error(`${t}: no such ticker in the SEC company directory`);
+  const cik = String(row.cik_str).padStart(10, "0");
+
+  const sub = await secJson<Submissions & { name: string; fiscalYearEnd: string | null }>(
+    `https://data.sec.gov/submissions/CIK${cik}.json`,
+  );
+  const forms = new Set(sub.filings.recent.form);
+  const foreign = !forms.has("10-K") && !forms.has("10-Q") && (forms.has("20-F") || forms.has("6-K"));
+  const fyeMonth = opts.fiscalYearEndMonth ?? Number(sub.fiscalYearEnd?.slice(0, 2));
+  if (!(fyeMonth >= 1 && fyeMonth <= 12)) throw new Error(`${t}: EDGAR has no fiscal year end; pass --fye <month>`);
+
+  return {
+    ticker: t,
+    cik,
+    name: sub.name || row.title,
+    releaseForms: foreign ? ["6-K"] : ["8-K", "8-K/A"],
+    fiscalYearEndMonth: fyeMonth,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Submissions
 
 interface FilingColumns {

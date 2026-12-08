@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { COMPANIES } from "../extraction/companies";
+import type { ExtractionCompany } from "../extraction/companies";
+import { listCatalogedCompanies } from "../extraction/repo";
 import { getCompanyStatus, type PointStatus, type SeriesPoint } from "../extraction/status";
 import type { Company, KpiSeries } from "../types";
 import type { KpiProvider } from "./types";
@@ -21,11 +22,28 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
  */
 export const companyKpisTag = (ticker: string) => `kpis:${ticker.toUpperCase()}`;
 
+/**
+ * Pipeline companies with an active catalog (the ones that can have published KPIs),
+ * cached across instances. Drives the home page and search badges as well as this
+ * provider. Companies are added from the CLI, so the hourly lifetime is what picks them up.
+ */
+export async function getPublishedCompanies(): Promise<ExtractionCompany[]> {
+  "use cache: remote";
+  cacheTag("pipeline-companies");
+  cacheLife("hours");
+  return listCatalogedCompanies();
+}
+
+const pipelineTicker = async (c: Company) => (await getPublishedCompanies()).find((x) => x.cik === c.cik)?.ticker;
+
 export const filingsProvider: KpiProvider = {
   id: "filings",
   label: "Earnings releases",
-  covers: (c: Company) => COMPANIES.some((x) => x.cik === c.cik),
-  getSeries: (company: Company) => getPublishedSeries(COMPANIES.find((x) => x.cik === company.cik)!.ticker),
+  covers: async (c: Company) => (await pipelineTicker(c)) !== undefined,
+  getSeries: async (company: Company) => {
+    const ticker = await pipelineTicker(company);
+    return ticker ? getPublishedSeries(ticker) : [];
+  },
 };
 
 /**
@@ -83,7 +101,6 @@ async function getPublishedSeries(ticker: string): Promise<KpiSeries[]> {
         provenance: {
           provider: "filings",
           providerLabel: "Earnings releases (8-K)",
-          isSample: false,
           note: `Extracted and validated${reviewed ? `; ${reviewed} point${reviewed === 1 ? "" : "s"} human-reviewed` : ""}`,
         },
       });

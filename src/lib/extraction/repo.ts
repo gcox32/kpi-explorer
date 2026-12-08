@@ -14,12 +14,48 @@ export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex"
 // ---------------------------------------------------------------------------
 // Companies, filings, exhibits, texts
 
-export async function ensureCompany(c: ExtractionCompany) {
+export async function upsertCompany(c: ExtractionCompany) {
   await db()`
     insert into companies (ticker, cik, name, release_forms, fiscal_year_end_month)
     values (${c.ticker}, ${c.cik}, ${c.name}, ${c.releaseForms}, ${c.fiscalYearEndMonth})
     on conflict (ticker) do update set name = excluded.name, release_forms = excluded.release_forms,
       fiscal_year_end_month = excluded.fiscal_year_end_month`;
+}
+
+const companyCols = (sql: ReturnType<typeof db>) => sql`
+  c.ticker, c.cik, c.name, c.release_forms as "releaseForms", c.fiscal_year_end_month as "fiscalYearEndMonth"`;
+
+/** Every company in the pipeline, by ticker. */
+export async function listCompanies(): Promise<ExtractionCompany[]> {
+  const sql = db();
+  return sql<ExtractionCompany[]>`select ${companyCols(sql)} from companies c order by c.ticker`;
+}
+
+/** Companies with an active catalog: the ones whose KPIs can be published. */
+export async function listCatalogedCompanies(): Promise<ExtractionCompany[]> {
+  const sql = db();
+  return sql<ExtractionCompany[]>`
+    select ${companyCols(sql)} from companies c
+    where exists (select 1 from catalogs k where k.ticker = c.ticker and k.status = 'active')
+    order by c.ticker`;
+}
+
+export async function findCompany(ticker: string): Promise<ExtractionCompany | null> {
+  const sql = db();
+  const [row] = await sql<ExtractionCompany[]>`select ${companyCols(sql)} from companies c where c.ticker = ${ticker.toUpperCase()}`;
+  return row ?? null;
+}
+
+/**
+ * Remove a company and everything derived from it. Extraction runs reference catalogs
+ * without a cascade, so they go first; the rest cascades from companies.
+ */
+export async function deleteCompany(ticker: string): Promise<boolean> {
+  return db().begin(async (tx) => {
+    await tx`delete from extraction_runs where catalog_ticker = ${ticker}`;
+    const rows = await tx`delete from companies where ticker = ${ticker} returning ticker`;
+    return rows.length > 0;
+  });
 }
 
 export interface TextRef { id: number; converter: string; sha256: string }

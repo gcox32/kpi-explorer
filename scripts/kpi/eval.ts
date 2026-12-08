@@ -1,9 +1,9 @@
 /**
  * M2: extract + validate against hand-labelled ground truth, and print a scorecard.
  *
- *   npm run kpi:eval -- META
- *   npm run kpi:eval -- META --effort low
- *   npm run kpi:eval -- META --model claude-sonnet-5-5 --force
+ *   npm run kpi:eval -- GOOGL
+ *   npm run kpi:eval -- GOOGL --effort low
+ *   npm run kpi:eval -- GOOGL --model claude-sonnet-5-5 --force
  *
  * Extractions are cached (see pipeline.ts): re-scoring after a validator change is free;
  * a prompt/model/effort change re-runs the model.

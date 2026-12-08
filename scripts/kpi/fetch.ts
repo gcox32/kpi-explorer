@@ -1,19 +1,19 @@
 /**
  * Discover → download → clean earnings releases.
  *
- *   npm run kpi:fetch                         # every company in companies.ts with releases (not SPOT)
- *   npm run kpi:fetch -- UBER --since 2025-01-01
+ *   npm run kpi:fetch                         # every company in the pipeline (except 6-K filers)
+ *   npm run kpi:fetch -- GOOGL --since 2025-01-01
  *   npm run kpi:fetch -- --reclean            # re-convert cached HTML (new converter version), no network
  *
  * Raw HTML → object store ("{ticker}/{accession}.{ex-99-n}.html"; data/raw/ locally).
  * Companies, filings, exhibits and cleaned text → Postgres.
  */
 import "./env";
-import { COMPANIES, getCompany, type ExtractionCompany } from "../../src/lib/extraction/companies";
+import { getCompany, type ExtractionCompany } from "../../src/lib/extraction/companies";
 import { closeDb } from "../../src/lib/extraction/db";
 import { CONVERTER_VERSION, htmlToMarkdown } from "../../src/lib/extraction/html-to-markdown";
 import { lastQuarterEndBefore } from "../../src/lib/extraction/periods";
-import { ensureCompany, getFilings, saveDocumentText, upsertExhibit, upsertFiling } from "../../src/lib/extraction/repo";
+import { getFilings, listCompanies, saveDocumentText, upsertExhibit, upsertFiling } from "../../src/lib/extraction/repo";
 import {
   archiveBase,
   isEarningsRelease,
@@ -23,8 +23,6 @@ import {
   secText,
 } from "../../src/lib/extraction/sec-filings";
 import { filingStore } from "../../src/lib/extraction/store";
-
-const DEFAULT_TICKERS = COMPANIES.filter((c) => !c.releaseForms.includes("6-K")).map((c) => c.ticker);
 
 function parseArgs(argv: string[]) {
   const tickers: string[] = [];
@@ -36,7 +34,7 @@ function parseArgs(argv: string[]) {
     else if (a === "--reclean") reclean = true;
     else tickers.push(a.toUpperCase());
   }
-  return { tickers: tickers.length ? tickers : DEFAULT_TICKERS, since, reclean };
+  return { tickers, since, reclean };
 }
 
 const rawKey = (ticker: string, accession: string, type: string) =>
@@ -73,11 +71,15 @@ async function discover(company: ExtractionCompany, since: string) {
 }
 
 async function run() {
-  const { tickers, since, reclean } = parseArgs(process.argv.slice(2));
+  const args = parseArgs(process.argv.slice(2));
+  const { since, reclean } = args;
+  // Default: every 8-K filer in the pipeline (6-K releases need checking by hand).
+  const tickers = args.tickers.length
+    ? args.tickers
+    : (await listCompanies()).filter((c) => !c.releaseForms.includes("6-K")).map((c) => c.ticker);
   const store = filingStore();
   for (const ticker of tickers) {
-    const company = getCompany(ticker);
-    await ensureCompany(company);
+    const company = await getCompany(ticker);
     console.log(`${ticker}: ${reclean ? "re-converting cached releases" : `discovering releases since ${since}`}`);
     if (!reclean) console.log(`  ${await discover(company, since)} new filings`);
 

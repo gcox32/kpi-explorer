@@ -30,13 +30,25 @@ src/
       types.ts                KpiProvider interface
       index.ts                Registry: runs providers in parallel, merges by series id
       sec-financials.ts       LIVE: revenue, net income, shares outstanding from SEC XBRL
-      sample.ts               SAMPLE: synthetic KPI values for META, UBER, ABNB, SPOT, DUOL
+      filings.ts              Operating KPIs extracted from earnings releases (pipeline companies)
 ```
 
 To add a data source, implement `KpiProvider` (`covers()` + `getSeries()`) and add it
 to the `PROVIDERS` list in `providers/index.ts`. Earlier providers win when two
 providers return the same series id. Every series carries `provenance`, and each point
-can link to its source document. Sample data is badged in the UI.
+can link to its source document.
+
+## Pipeline companies
+
+The companies whose earnings releases are extracted live in Postgres (`kpi.companies`):
+
+```bash
+npm run kpi:company -- list
+npm run kpi:company -- add NFLX            # CIK, name, fiscal year end, filer type from EDGAR
+npm run kpi:fetch -- NFLX                  # discover + download + clean releases
+npm run kpi:catalog -- propose NFLX        # draft KPI catalog → review → activate
+npm run kpi:company -- remove NFLX --yes
+```
 
 ## Data sources: findings
 

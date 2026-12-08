@@ -7,7 +7,7 @@ import type { Company, KpiSeries } from "../types";
 export interface KpiProvider {
   id: string;
   label: string;
-  /** Cheap check: can this provider possibly have data for the company? */
-  covers(company: Company): boolean;
+  /** Cheap check (may be a cached lookup): can this provider possibly have data for the company? */
+  covers(company: Company): boolean | Promise<boolean>;
   getSeries(company: Company): Promise<KpiSeries[]>;
 }
